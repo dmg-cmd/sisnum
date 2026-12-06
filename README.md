@@ -1,6 +1,6 @@
 # SisteNume
 
-**Versión actual:** `0.1.3`
+**Versión actual:** `0.1.4`
 
 Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (offline, sin instalación y sin anuncios) para aprender y practicar los sistemas de numeración **Decimal, Binario, BCD (8421), Octal y Hexadecimal** en computadoras, tablets, teléfonos y proyectores de aula.
 

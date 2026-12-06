@@ -615,7 +615,7 @@ namespace SisteNumeDesktop
 
             _tray = new NotifyIcon
             {
-                Icon = System.Drawing.SystemIcons.Application,
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application,
                 Text = "SisteNume — Servidor Aula LAN (" + ipPrincipal + ":" + puerto + ")",
                 ContextMenuStrip = menu,
                 Visible = true

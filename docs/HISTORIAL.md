@@ -2,6 +2,12 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.4` — Ícono oficial de SisteNume (Web y Ejecutable Windows)
+- Generados los assets optimizados del ícono oficial ([favicon.png](../assets/favicon.png), [icon-512.png](../assets/icon-512.png) y [sistenume.ico](../desktop/sistenume.ico)) con recorte limpio y esquinas redondeadas transparentes.
+- Integrado el ícono en la aplicación web ([index.html](../index.html), [css/styles.css](../css/styles.css)) como favicon, `apple-touch-icon` y logotipo en la barra superior.
+- Incrustado el ícono Win32 en [SisteNume.exe](../SisteNume.exe) mediante [build_exe.ps1](../desktop/build_exe.ps1) y configurado el ícono asociado en la bandeja del sistema ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs)).
+- Excluida la carpeta de imágenes originales (`iconos/` y `docs/iconos/`) del repositorio en [.gitignore](../.gitignore).
+
 ## `0.1.3` — Publicación en GitHub y GitHub Pages para Alumnos
 - Ajustada la detección de red local en [aula.js](../js/aula.js) (`esHostLanPrivado()`) para que al abrir SisteNume desde GitHub Pages (`https://dmg-cmd.github.io/sisnum/`) los alumnos accedan con la interfaz completa (Inicio, Tutorial, Laboratorio, Juegos y Mini-Guía), reservando el modo cliente LAN exclusivamente para conexiones `http://` de red local.
 - Configurada la publicación estática automática mediante [pages.yml](../.github/workflows/pages.yml), [.nojekyll](../.nojekyll) y [.gitignore](../.gitignore) (protegiendo listas reales de alumnos y estadísticas generadas en el aula).

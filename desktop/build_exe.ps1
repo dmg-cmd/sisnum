@@ -18,6 +18,8 @@ $fuenteCs = Join-Path $PSScriptRoot "SisteNumeLauncher.cs"
 $archivosWeb = @(
     "index.html",
     "css\styles.css",
+    "assets\favicon.png",
+    "assets\icon-512.png",
     "js\core.js",
     "js\teoria.js",
     "js\diagnostico.js",
@@ -48,6 +50,11 @@ foreach ($rel in $archivosWeb) {
     }
     $idRecurso = "app/" + ($rel -replace "\\", "/")
     $argumentos += "/resource:$rutaCompleta,$idRecurso"
+}
+
+$iconoPath = Join-Path $PSScriptRoot "sistenume.ico"
+if (Test-Path $iconoPath) {
+    $argumentos += "/win32icon:$iconoPath"
 }
 
 $argumentos += $fuenteCs

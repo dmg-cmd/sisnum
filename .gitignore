@@ -4,6 +4,10 @@ estadisticas/*
 lista_alumnos/*
 !lista_alumnos/ejemplo_curso.csv
 
+# Imágenes originales pesadas de diseño de íconos (solo se suben los assets optimizados)
+iconos/
+docs/iconos/
+
 # Archivos temporales del sistema y editores
 .DS_Store
 Thumbs.db
