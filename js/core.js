@@ -20,12 +20,18 @@
     tutorialesJuegos: {
       cascada: false,
       bcd: false,
-      impostor: false
+      impostor: false,
+      empaquetador: false,
+      matriz: false,
+      colorhex: false
     },
     records: {
       cascada: 0,
       bcd: 0,
-      impostor: 0
+      impostor: 0,
+      empaquetador: 0,
+      matriz: 0,
+      colorhex: 0
     }
   };
 

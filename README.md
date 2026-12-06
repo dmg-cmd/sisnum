@@ -1,6 +1,6 @@
 # SisteNume
 
-**Versión actual:** `0.1.4`
+**Versión actual:** `0.1.5`
 
 Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (offline, sin instalación y sin anuncios) para aprender y practicar los sistemas de numeración **Decimal, Binario, BCD (8421), Octal y Hexadecimal** en computadoras, tablets, teléfonos y proyectores de aula.
 
@@ -21,10 +21,13 @@ Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (of
 - **Tutorial Inicial por cada sistema de numeración (salteable):** recorrido rápido por Decimal, Binario, BCD (8421), Octal y Hexadecimal antes de empezar.
 - **Diagnóstico inicial y prueba dinámica de nivelación (5 preguntas):** ajusta automáticamente la cantidad de bits, los displays BCD y las ayudas visuales (`Completo / Parcial / Experto`).
 - **Laboratorio Interactivo:** interruptores de bits (`MSB → LSB`), conversión en vivo entre los 5 sistemas, validación pedagógica detallada por carácter ilegal, agrupadores de 3 bits (Octal) y 4 bits (Hex), y comparador **Binario puro vs. BCD** con displays virtuales de 7 segmentos.
-- **3 Minijuegos adaptados al nivel** (en **Modo Zen**, **Modo Práctica** o **Modo Arcade**), cada uno con onboarding interactivo de 3 pasos y botón **`❓ ¿Cómo funciona?`**:
+- **6 Minijuegos adaptados al nivel** (en **Modo Zen**, **Modo Práctica** o **Modo Arcade**), cada uno con onboarding interactivo de 3 pasos y botón **`❓ ¿Cómo funciona?`**:
   1. **Cascada de Bits** (Decimal / Octal / Hex → Binario).
   2. **Relojero BCD** (displays de 7 segmentos apagados hasta probar y alerta de códigos prohibidos `1010–1111`).
   3. **El Impostor Numérico** (caza la tarjeta falsa o con error conceptual entre los 5 sistemas).
+  4. **Empaquetador de Bits** (atajo directo Binario → Octal en 3 bits o Hex en 4 bits de derecha a izquierda).
+  5. **Matriz Lógica** (puzle de filas y columnas `MSB → LSB` hasta cuadrar todas las bases).
+  6. **Estudio de Color Hex** (mezcla en vivo `#RRGGBB` traduciendo canales Decimal/Binario a pares Hex).
 - **Modo Aula LAN (en `SisteNume.exe`):** competencia en vivo por Wi-Fi con Código QR HD offline, modo Anónimo o Examen con planillas `.xlsx`/`.csv` y exportación de estadísticas en Excel.
 - **Micro-teoría integrada y Mini-Guía:** cápsulas breves durante el juego y tabla de equivalencias `0–15`.
 

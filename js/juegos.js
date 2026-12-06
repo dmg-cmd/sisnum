@@ -75,6 +75,66 @@
           demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Puedes consultar <strong>Estrategias</strong> o <strong>❓ ¿Cómo funciona?</strong> en cualquier ronda.</div>`
         }
       ]
+    },
+    empaquetador: {
+      titulo: "¿Cómo funciona Empaquetador de Bits?",
+      pasos: [
+        {
+          subtitulo: "1. Usa el atajo directo sin pasar por Decimal",
+          texto: "Para convertir de <strong>Binario</strong> a <strong>Octal</strong> agrupa de a <strong>3 bits</strong> (pesos <code>4-2-1</code>). Para <strong>Hexadecimal</strong> agrupa de a <strong>4 bits</strong> (pesos <code>8-4-2-1</code>).",
+          demo: `<div class="onboarding-demo mono"><code>110 011₂</code> → <code>6</code> y <code>3</code> ⇒ <strong>63₈</strong></div>`
+        },
+        {
+          subtitulo: "2. Agrupa siempre de derecha a izquierda",
+          texto: "Si el último paquete de la izquierda queda incompleto, se rellena con ceros a la izquierda (sin cambiar el valor). Puedes activar o desactivar las cajas visuales.",
+          demo: `<div class="onboarding-demo mono"><code>10 110₂</code> → <span class="pkg-pad-zero">0</span><code>10</code> | <code>110</code> ⇒ <strong>26₈</strong></div>`
+        },
+        {
+          subtitulo: "3. Asigna cada dígito y verifica",
+          texto: "Elige el dígito Octal (<code>0–7</code>) o Hexadecimal (<code>0–F</code>) debajo de cada paquete y pulsa <strong>Verificar paquetes</strong>.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> En <em>Ayudas: Completo</em> verás los pesos de cada bit sobre los paquetes.</div>`
+        }
+      ]
+    },
+    matriz: {
+      titulo: "¿Cómo funciona Matriz Lógica?",
+      pasos: [
+        {
+          subtitulo: "1. Cada fila y cada columna es un número binario",
+          texto: "En la cuadrícula, cada fila se lee de izquierda a derecha (<strong>MSB → LSB</strong>) y cada columna de arriba hacia abajo (<strong>MSB ↓ LSB</strong>).",
+          demo: `<div class="onboarding-demo mono">Fila [<code>1</code> <code>0</code> <code>1</code>] = 4 + 0 + 1 = <strong>5₁₀</strong></div>`
+        },
+        {
+          subtitulo: "2. Haz coincidir filas y columnas a la vez",
+          texto: "Toca las celdas para alternar entre <code>0</code> y <code>1</code> hasta que todas las filas y columnas alcancen exactamente su número objetivo (en Decimal, Octal o Hex).",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Empieza por las filas o columnas cuyo objetivo es <code>0</code> o el máximo posible.</div>`
+        },
+        {
+          subtitulo: "3. Verifica la cuadrícula completa",
+          texto: "Con ayudas activas, las pistas de fila/columna se iluminarán en verde al coincidir. Cuando todo cuadre, pulsa <strong>Verificar matriz</strong>.",
+          demo: `<div class="onboarding-demo">¿Trabado? Usa <strong>Ver pista</strong> (en Zen/Práctica) para revelar un bit clave.</div>`
+        }
+      ]
+    },
+    colorhex: {
+      titulo: "¿Cómo funciona Estudio de Color Hex?",
+      pasos: [
+        {
+          subtitulo: "1. Los colores web usan 3 canales: #RRGGBB",
+          texto: "Cada par hexadecimal controla la intensidad (00 a FF, es decir 0 a 255) de un canal de luz: <strong>Rojo (RR)</strong>, <strong>Verde (GG)</strong> y <strong>Azul (BB)</strong>.",
+          demo: `<div class="onboarding-demo mono"><span style="color:#ef4444;font-weight:800;">#FF</span><span style="color:#22c55e;font-weight:800;">00</span><span style="color:#38bdf8;font-weight:800;">80</span></div>`
+        },
+        {
+          subtitulo: "2. Traduce la consigna a pares Hex",
+          texto: "Verás el valor objetivo de cada canal en <strong>Decimal</strong> o en <strong>Binario de 8 bits</strong>. Recuerda: cada carácter Hex es un bloque de 4 bits (<code>A=10 … F=15</code>).",
+          demo: `<div class="onboarding-demo mono"><code>255₁₀</code> = <code>1111 1111₂</code> = <strong>FF</strong></div>`
+        },
+        {
+          subtitulo: "3. Mezcla en vivo e iguala la muestra",
+          texto: "Selecciona los dígitos hexadecimales alto y bajo de cada canal mirando cómo cambia tu color frente al objetivo, y pulsa <strong>Verificar color</strong>.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Si te cuesta convertir un byte decimal, divídelo por 16: cociente = primer dígito, resto = segundo.</div>`
+        }
+      ]
     }
   };
 
@@ -188,12 +248,18 @@
   }
 
   function actualizarTarjetasRecords() {
-    const c = document.getElementById("best-cascada");
-    const b = document.getElementById("best-bcd");
-    const i = document.getElementById("best-impostor");
-    if (c) c.textContent = `Récord: ${SN.estado.records.cascada || 0} pts`;
-    if (b) b.textContent = `Récord: ${SN.estado.records.bcd || 0} pts`;
-    if (i) i.textContent = `Récord: ${SN.estado.records.impostor || 0} pts`;
+    const mapa = [
+      ["best-cascada", "cascada"],
+      ["best-bcd", "bcd"],
+      ["best-impostor", "impostor"],
+      ["best-empaquetador", "empaquetador"],
+      ["best-matriz", "matriz"],
+      ["best-colorhex", "colorhex"]
+    ];
+    mapa.forEach(([elId, clave]) => {
+      const el = document.getElementById(elId);
+      if (el) el.textContent = `Récord: ${SN.estado.records[clave] || 0} pts`;
+    });
   }
 
   function volverAlMenuJuegos() {
@@ -242,6 +308,9 @@
     if (tipo === "cascada") iniciarCascada();
     else if (tipo === "bcd") iniciarRelojeroBCD();
     else if (tipo === "impostor") iniciarImpostor();
+    else if (tipo === "empaquetador") iniciarEmpaquetador();
+    else if (tipo === "matriz") iniciarMatriz();
+    else if (tipo === "colorhex") iniciarColorHex();
 
     if (!SN.estado.tutorialesJuegos || !SN.estado.tutorialesJuegos[tipo]) {
       abrirOnboardingJuego(tipo, true);
@@ -770,6 +839,681 @@
     }
   }
 
+  function renderGameHud(titulo) {
+    return `
+      <div class="game-hud">
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-volver">← Menú</button>
+          <strong>${titulo}</strong>
+          <button type="button" class="btn btn-ghost btn-sm btn-como-funciona" id="btn-como-funciona" title="Ver tutorial interactivo de 3 pasos">❓ ¿Cómo funciona?</button>
+        </div>
+        <div class="hud-stats">
+          <span>Ronda #${ronda}</span>
+          <span>Racha: 🔥 ${racha}</span>
+          <span>Puntos: ★ ${puntosSesion}</span>
+          ${SN.estado.modoJuego === "arcade" ? `<span id="hud-tiempo" style="color:var(--warning);">⏱ ${tiempoRestante}s</span>` : `<span class="muted">${SN.estado.modoJuego.toUpperCase()}</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     JUEGO 4: EMPAQUETADOR DE BITS (Binario -> Octal / Hexadecimal directo)
+     ======================================================================== */
+  let empState = {};
+
+  function iniciarEmpaquetador() {
+    iniciarTimerArcade(() => mostrarFinArcade("Empaquetador de Bits"));
+    nuevaRondaEmpaquetador();
+  }
+
+  function nuevaRondaEmpaquetador() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    const destino = Math.random() < 0.5 ? "octal" : "hex";
+    const tamGrupo = destino === "octal" ? 3 : 4;
+
+    let bitsLen = 8;
+    if (nivel === "inicial") bitsLen = destino === "octal" ? 6 : 8;
+    else if (nivel === "intermedio") bitsLen = destino === "octal" ? SN.aleatorioEntre(8, 9) : 8;
+    else bitsLen = destino === "octal" ? SN.aleatorioEntre(9, 12) : 12;
+
+    const minVal = Math.pow(2, bitsLen - 1);
+    const maxVal = Math.pow(2, bitsLen) - 1;
+    const numero = SN.aleatorioEntre(minVal, maxVal);
+    const binOrig = SN.aBinario(numero, bitsLen);
+    const resto = binOrig.length % tamGrupo;
+    const padCeros = resto === 0 ? 0 : tamGrupo - resto;
+    const grupos = SN.agruparBits(binOrig, tamGrupo);
+
+    empState = {
+      destino,
+      tamGrupo,
+      bitsLen,
+      numero,
+      binOrig,
+      padCeros,
+      grupos,
+      respuestas: Array(grupos.length).fill(""),
+      agrupadoVisual: SN.estado.ayudas === "completo",
+      resuelto: false,
+      mostrarPista: false
+    };
+    renderEmpaquetador();
+  }
+
+  function renderEmpaquetador() {
+    const esc = document.getElementById("juego-escenario");
+    const st = empState;
+    const esOctal = st.destino === "octal";
+    const mostrarPesos = SN.estado.ayudas === "completo";
+    const pesos = esOctal ? [4, 2, 1] : [8, 4, 2, 1];
+    const simbolosValid = esOctal
+      ? ["0", "1", "2", "3", "4", "5", "6", "7"]
+      : ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"];
+
+    const tarjetasHtml = st.grupos
+      .map((g, idx) => {
+        const esperado = parseInt(g, 2).toString(esOctal ? 8 : 16).toUpperCase();
+        const elegido = st.respuestas[idx];
+        let cls = "";
+        if (st.resuelto) cls = elegido === esperado ? "correct" : "wrong";
+
+        const bitsSpans = g
+          .split("")
+          .map((bit, bIdx) => {
+            const esRelleno = idx === 0 && bIdx < st.padCeros;
+            return `
+              <div class="pkg-bit-col">
+                <span class="bit-weight">${mostrarPesos ? pesos[bIdx] : "·"}</span>
+                <span class="pkg-bit ${esRelleno ? "pkg-pad-zero" : ""}" title="${esRelleno ? "Cero de relleno a la izquierda" : "Bit original"}">${bit}</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        const opcionesHtml = [`<option value="">?</option>`]
+          .concat(simbolosValid.map((s) => `<option value="${s}" ${elegido === s ? "selected" : ""}>${s}</option>`))
+          .join("");
+
+        return `
+          <div class="pkg-card ${cls}">
+            <span class="muted" style="font-size:0.74rem;font-weight:700;">Bloque #${idx + 1}</span>
+            ${st.agrupadoVisual
+              ? `<div class="pkg-bits">${bitsSpans}</div>`
+              : `<div class="muted mono" style="font-size:0.85rem;padding:0.45rem 0;">(${st.tamGrupo} bits)</div>`
+            }
+            <span class="muted" style="font-size:0.78rem;">↓</span>
+            <select class="pkg-select mono" data-pkg-idx="${idx}" aria-label="Dígito para bloque ${idx + 1}" ${st.resuelto ? "disabled" : ""}>
+              ${opcionesHtml}
+            </select>
+            ${st.resuelto ? `<span class="mono" style="font-size:0.8rem;font-weight:700;color:${elegido === esperado ? "var(--success)" : "var(--danger)"};">Correcto: ${esperado}</span>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    const etiquetaDestino = esOctal ? "Octal (bloques de 3 bits)" : "Hexadecimal (bloques de 4 bits)";
+    const resultadoUsuario = st.respuestas.every((r) => r !== "")
+      ? (esOctal ? `${st.respuestas.join("")}₈` : `0x${st.respuestas.join("")}`)
+      : "Completa cada bloque";
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Empaquetador de Bits")}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span><strong>Atajo profesional:</strong> Agrupa los bits <strong>de derecha a izquierda</strong> en paquetes de ${st.tamGrupo} (${pesos.join("-")}). ${st.padCeros > 0 ? "Completa con 0 a la izquierda si falta algún bit." : ""}</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="target-banner">
+          <div class="conversion-route">
+            <span class="base-pill base-binario"><span class="pill-role">DE:</span> Binario (${st.bitsLen} bits)</span>
+            <span class="conversion-arrow" aria-hidden="true">➜</span>
+            <span class="base-pill base-${st.destino} destino"><span class="pill-role">PASAR A:</span> ${etiquetaDestino}</span>
+          </div>
+          <div class="target-number" style="letter-spacing:0.08em;">${st.binOrig}₂</div>
+          <div class="header-actions" style="justify-content:center;margin-top:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-agrupar">
+              ${st.agrupadoVisual ? "👁 Ocultar cajas de bits" : "✂ Agrupar visualmente de a " + st.tamGrupo + " bits"}
+            </button>
+          </div>
+        </div>
+
+        <div class="answer-zone-label">
+          <span>▼ Asigna el dígito en</span>
+          <span class="base-pill base-${st.destino}" style="padding:0.18rem 0.6rem;font-size:0.78rem;">${esOctal ? "Octal (0–7)" : "Hexadecimal (0–F)"}</span>
+          <span>▼</span>
+        </div>
+
+        <div class="pkg-grid">${tarjetasHtml}</div>
+
+        <p class="muted" style="text-align:center;font-size:0.88rem;margin:0.5rem 0;">
+          Tu número armado: <strong class="mono">${resultadoUsuario}</strong>
+        </p>
+
+        <div class="header-actions" style="justify-content:center;margin-top:0.9rem;">
+          ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-emp">Verificar paquetes</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button class="btn btn-secondary btn-sm" id="btn-pista-emp">Ver pista</button>` : ""}
+        </div>
+
+        ${st.mostrarPista && !st.resuelto ? `
+          <div class="feedback-box info">
+            <strong>Pista:</strong> Empieza por el bloque de la <strong>derecha</strong> (<span class="mono">${st.grupos[st.grupos.length - 1]}</span>) sumando los pesos <span class="mono">${pesos.join("-")}</span> donde hay un <code>1</code>. Vale <strong>${parseInt(st.grupos[st.grupos.length - 1], 2).toString(esOctal ? 8 : 16).toUpperCase()}</strong>.
+          </div>
+        ` : ""}
+
+        <div id="emp-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("empaquetador", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula(st.destino));
+
+    esc.querySelector("#btn-toggle-agrupar").addEventListener("click", () => {
+      st.agrupadoVisual = !st.agrupadoVisual;
+      renderEmpaquetador();
+    });
+
+    esc.querySelectorAll("[data-pkg-idx]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.pkgIdx);
+        st.respuestas[idx] = sel.value;
+        renderEmpaquetador();
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-emp");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        st.agrupadoVisual = true;
+        st.mostrarPista = true;
+        renderEmpaquetador();
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-emp");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        if (st.respuestas.some((r) => r === "")) {
+          const fb = esc.querySelector("#emp-feedback");
+          fb.className = "feedback-box info";
+          fb.innerHTML = `<strong>Falta elegir un dígito:</strong> selecciona una opción en todos los bloques antes de verificar.`;
+          return;
+        }
+        st.resuelto = true;
+        st.agrupadoVisual = true;
+        const esperadoStr = esOctal ? SN.aOctal(st.numero) : SN.aHex(st.numero);
+        const ok = st.respuestas.join("") === esperadoStr;
+        if (ok) {
+          racha++;
+          const ganados = 25 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "empaquetador", puntosSesion);
+        } else {
+          racha = 0;
+        }
+        renderEmpaquetador();
+
+        const fb = document.getElementById("emp-feedback");
+        const paso = esOctal
+          ? SN.explicarAgrupacionOctal(st.numero, st.bitsLen)
+          : SN.explicarAgrupacionHex(st.numero, st.bitsLen);
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? "¡Empaquetado perfecto!" : "Revisemos cada paquete:"}</strong>
+          <p style="margin:0.4rem 0;">${paso}</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-emp">Siguiente cadena →</button>
+        `;
+        fb.querySelector("#btn-sig-emp").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaEmpaquetador();
+        });
+      });
+    }
+  }
+
+  /* ========================================================================
+     JUEGO 5: MATRIZ LÓGICA (Puzle de filas y columnas MSB -> LSB)
+     ======================================================================== */
+  let matrizState = {};
+
+  function formatearEnBase(val, base) {
+    if (base === "octal") return `${SN.aOctal(val)}₈`;
+    if (base === "hex") return `0x${SN.aHex(val)}`;
+    return `${val}₁₀`;
+  }
+
+  function iniciarMatriz() {
+    iniciarTimerArcade(() => mostrarFinArcade("Matriz Lógica"));
+    nuevaRondaMatriz();
+  }
+
+  function nuevaRondaMatriz() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    let tam = 3;
+    let base = "decimal";
+    if (nivel === "intermedio") {
+      tam = 4;
+      base = Math.random() < 0.5 ? "decimal" : "hex";
+    } else if (nivel === "avanzado") {
+      tam = 5;
+      const bases = ["decimal", "octal", "hex"];
+      base = bases[SN.aleatorioEntre(0, bases.length - 1)];
+    }
+
+    const solucion = [];
+    for (let r = 0; r < tam; r++) {
+      const fila = [];
+      for (let c = 0; c < tam; c++) {
+        fila.push(Math.random() < 0.5 ? 1 : 0);
+      }
+      if (fila.every((v) => v === 0)) {
+        fila[SN.aleatorioEntre(0, tam - 1)] = 1;
+      }
+      solucion.push(fila);
+    }
+    // Asegurar que ninguna columna quede completamente en 0
+    for (let c = 0; c < tam; c++) {
+      if (solucion.every((fila) => fila[c] === 0)) {
+        solucion[SN.aleatorioEntre(0, tam - 1)][c] = 1;
+      }
+    }
+
+    const objFilas = solucion.map((fila) => parseInt(fila.join(""), 2));
+    const objCols = [];
+    for (let c = 0; c < tam; c++) {
+      const colStr = solucion.map((fila) => fila[c]).join("");
+      objCols.push(parseInt(colStr, 2));
+    }
+
+    const usuario = Array.from({ length: tam }, () => Array(tam).fill(0));
+
+    matrizState = {
+      tam,
+      base,
+      solucion,
+      objFilas,
+      objCols,
+      usuario,
+      resuelto: false,
+      celdaPista: null
+    };
+    renderMatriz();
+  }
+
+  function renderMatriz() {
+    const esc = document.getElementById("juego-escenario");
+    const st = matrizState;
+    const mostrarPesos = SN.estado.ayudas === "completo";
+    const mostrarProgreso = SN.estado.ayudas !== "experto";
+    const etiquetaBase = st.base === "hex" ? "Hexadecimal (16)" : st.base === "octal" ? "Octal (8)" : "Decimal (10)";
+
+    const valsFilas = st.usuario.map((fila) => parseInt(fila.join(""), 2));
+    const valsCols = [];
+    for (let c = 0; c < st.tam; c++) {
+      valsCols.push(parseInt(st.usuario.map((f) => f[c]).join(""), 2));
+    }
+
+    let headColsHtml = `<th class="matrix-corner muted">${mostrarPesos ? "MSB ↓" : ""}</th>`;
+    for (let c = 0; c < st.tam; c++) {
+      const peso = Math.pow(2, st.tam - 1 - c);
+      headColsHtml += `<th class="matrix-col-head">${mostrarPesos ? peso : `C${c + 1}`}</th>`;
+    }
+    headColsHtml += `<th class="matrix-col-head">Fila →</th>`;
+
+    const bodyRowsHtml = st.usuario
+      .map((fila, r) => {
+        const pesoFila = Math.pow(2, st.tam - 1 - r);
+        const celdasHtml = fila
+          .map((bit, c) => {
+            const esPista = st.celdaPista && st.celdaPista[0] === r && st.celdaPista[1] === c;
+            return `
+              <td>
+                <button type="button" class="matrix-cell-btn ${bit === 1 ? "on" : ""} ${esPista ? "pista" : ""}" data-mr="${r}" data-mc="${c}" ${st.resuelto ? "disabled" : ""}>
+                  ${bit}
+                </button>
+              </td>
+            `;
+          })
+          .join("");
+
+        const okFila = valsFilas[r] === st.objFilas[r];
+        let clsTarget = "";
+        if (st.resuelto) clsTarget = okFila ? "ok" : "err";
+        else if (mostrarProgreso && okFila) clsTarget = "ok";
+
+        return `
+          <tr>
+            <th class="matrix-row-head">${mostrarPesos ? pesoFila : `F${r + 1}`}</th>
+            ${celdasHtml}
+            <td>
+              <span class="matrix-target base-${st.base} ${clsTarget}" title="Objetivo fila ${r + 1}">${formatearEnBase(st.objFilas[r], st.base)}</span>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    let footerColsHtml = `<th class="matrix-row-head muted">Col ↓</th>`;
+    for (let c = 0; c < st.tam; c++) {
+      const okCol = valsCols[c] === st.objCols[c];
+      let clsTarget = "";
+      if (st.resuelto) clsTarget = okCol ? "ok" : "err";
+      else if (mostrarProgreso && okCol) clsTarget = "ok";
+
+      footerColsHtml += `
+        <td>
+          <span class="matrix-target base-${st.base} ${clsTarget}" title="Objetivo columna ${c + 1}">${formatearEnBase(st.objCols[c], st.base)}</span>
+        </td>
+      `;
+    }
+    footerColsHtml += `<td></td>`;
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud(`Matriz Lógica (${st.tam}×${st.tam})`)}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span><strong>Regla fija:</strong> Filas de izquierda a derecha (<code>MSB → LSB</code>) y columnas de arriba hacia abajo (<code>MSB ↓ LSB</code>). ¡Todas deben cuadrar!</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="conversion-route" style="margin:0.65rem 0 1rem;">
+          <span class="base-pill base-binario"><span class="pill-role">GRILLA:</span> Binario (${st.tam}×${st.tam})</span>
+          <span class="conversion-arrow" aria-hidden="true">↔</span>
+          <span class="base-pill base-${st.base} destino"><span class="pill-role">OBJETIVOS EN:</span> ${etiquetaBase}</span>
+        </div>
+
+        <div class="matrix-wrap">
+          <table class="logic-matrix" aria-label="Cuadrícula Matriz Lógica ${st.tam} por ${st.tam}">
+            <thead><tr>${headColsHtml}</tr></thead>
+            <tbody>
+              ${bodyRowsHtml}
+              <tr class="matrix-targets-row">${footerColsHtml}</tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-matriz">Verificar matriz</button>` : ""}
+          ${!st.resuelto ? `<button class="btn btn-ghost btn-sm" id="btn-limpiar-matriz">Limpiar ceros</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button class="btn btn-secondary btn-sm" id="btn-pista-matriz">Ver pista</button>` : ""}
+        </div>
+
+        <div id="matriz-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("matriz", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula(st.base === "decimal" ? "binario" : st.base));
+
+    esc.querySelectorAll("[data-mr]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = Number(btn.dataset.mr);
+        const c = Number(btn.dataset.mc);
+        st.usuario[r][c] = st.usuario[r][c] === 1 ? 0 : 1;
+        renderMatriz();
+      });
+    });
+
+    const btnLimpiar = esc.querySelector("#btn-limpiar-matriz");
+    if (btnLimpiar) {
+      btnLimpiar.addEventListener("click", () => {
+        st.usuario = Array.from({ length: st.tam }, () => Array(st.tam).fill(0));
+        st.celdaPista = null;
+        renderMatriz();
+      });
+    }
+
+    const btnPista = esc.querySelector("#btn-pista-matriz");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        const diffs = [];
+        for (let r = 0; r < st.tam; r++) {
+          for (let c = 0; c < st.tam; c++) {
+            if (st.usuario[r][c] !== st.solucion[r][c]) diffs.push([r, c]);
+          }
+        }
+        if (diffs.length > 0) {
+          const pick = diffs[SN.aleatorioEntre(0, diffs.length - 1)];
+          st.usuario[pick[0]][pick[1]] = st.solucion[pick[0]][pick[1]];
+          st.celdaPista = pick;
+          renderMatriz();
+        }
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-matriz");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        st.resuelto = true;
+        const okFilas = valsFilas.every((v, r) => v === st.objFilas[r]);
+        const okCols = valsCols.every((v, c) => v === st.objCols[c]);
+        const ok = okFilas && okCols;
+
+        if (ok) {
+          racha++;
+          const ganados = 35 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "matriz", puntosSesion);
+        } else {
+          racha = 0;
+        }
+        renderMatriz();
+
+        const resumenSol = st.solucion
+          .map((fila, idx) => `F${idx + 1}: <code>${fila.join("")}</code> (${formatearEnBase(st.objFilas[idx], st.base)})`)
+          .join(" · ");
+
+        const fb = document.getElementById("matriz-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? "¡Matriz resuelta con precisión!" : "Faltó cuadrar alguna fila o columna:"}</strong>
+          <p style="margin:0.4rem 0;font-size:0.88rem;">Solución válida por filas: ${resumenSol}</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-matriz">Siguiente matriz →</button>
+        `;
+        fb.querySelector("#btn-sig-matriz").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaMatriz();
+        });
+      });
+    }
+  }
+
+  /* ========================================================================
+     JUEGO 6: ESTUDIO DE COLOR HEX (#RRGGBB · Hex <-> Decimal <-> Binario)
+     ======================================================================== */
+  let colorState = {};
+
+  function iniciarColorHex() {
+    iniciarTimerArcade(() => mostrarFinArcade("Estudio de Color Hex"));
+    nuevaRondaColorHex();
+  }
+
+  function generarCanalPorNivel(nivel) {
+    if (nivel === "inicial") {
+      const vals = [0x00, 0x33, 0x66, 0x99, 0xCC, 0xFF];
+      return vals[SN.aleatorioEntre(0, vals.length - 1)];
+    }
+    if (nivel === "intermedio") {
+      const altos = [0, 1, 2, 4, 6, 8, 10, 12, 14, 15];
+      const hi = altos[SN.aleatorioEntre(0, altos.length - 1)];
+      return hi === 15 ? 255 : hi * 16;
+    }
+    const nibs = [0, 3, 5, 8, 10, 12, 15];
+    return nibs[SN.aleatorioEntre(0, nibs.length - 1)] * 16 + nibs[SN.aleatorioEntre(0, nibs.length - 1)];
+  }
+
+  function nuevaRondaColorHex() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    let r = generarCanalPorNivel(nivel);
+    let g = generarCanalPorNivel(nivel);
+    let b = generarCanalPorNivel(nivel);
+    if (r === g && g === b) r = r < 128 ? 255 : 0;
+
+    const fuente = nivel === "inicial"
+      ? "decimal"
+      : (Math.random() < 0.5 ? "decimal" : "binario");
+
+    colorState = {
+      fuente,
+      objetivo: [r, g, b],
+      usuarioHex: ["0", "0", "0", "0", "0", "0"],
+      resuelto: false,
+      mostrarPista: false
+    };
+    renderColorHex();
+  }
+
+  function renderColorHex() {
+    const esc = document.getElementById("juego-escenario");
+    const st = colorState;
+    const hexDigs = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"];
+    const mostrarAyudasCanal = SN.estado.ayudas !== "experto";
+
+    const objHexStr = "#" + st.objetivo.map((v) => SN.aHex(v).padStart(2, "0")).join("");
+    const usrHexStr = "#" + st.usuarioHex.join("");
+
+    const canalesMeta = [
+      { nombre: "Rojo (RR)", clave: "R", color: "#ef4444", hiIdx: 0, loIdx: 1, objVal: st.objetivo[0] },
+      { nombre: "Verde (GG)", clave: "G", color: "#22c55e", hiIdx: 2, loIdx: 3, objVal: st.objetivo[1] },
+      { nombre: "Azul (BB)", clave: "B", color: "#38bdf8", hiIdx: 4, loIdx: 5, objVal: st.objetivo[2] }
+    ];
+
+    const canalesHtml = canalesMeta
+      .map((ch) => {
+        const hi = st.usuarioHex[ch.hiIdx];
+        const lo = st.usuarioHex[ch.loIdx];
+        const usrVal = parseInt(hi + lo, 16);
+        const objTexto = st.fuente === "binario"
+          ? `${SN.aBinario(ch.objVal, 8).slice(0, 4)} ${SN.aBinario(ch.objVal, 8).slice(4)}₂`
+          : `${ch.objVal}₁₀`;
+
+        const optsHi = hexDigs.map((d) => `<option value="${d}" ${hi === d ? "selected" : ""}>${d}</option>`).join("");
+        const optsLo = hexDigs.map((d) => `<option value="${d}" ${lo === d ? "selected" : ""}>${d}</option>`).join("");
+
+        return `
+          <div class="rgb-channel-card" style="border-top:3px solid ${ch.color};">
+            <div class="rgb-channel-head">
+              <strong>${ch.nombre}</strong>
+              <span class="mono" style="font-size:0.88rem;color:var(--primary);font-weight:700;">Meta: ${objTexto}</span>
+            </div>
+            <div class="hex-pair-controls">
+              <select class="hex-nibble-select mono" data-ch-idx="${ch.hiIdx}" aria-label="${ch.nombre} dígito alto" ${st.resuelto ? "disabled" : ""}>${optsHi}</select>
+              <select class="hex-nibble-select mono" data-ch-idx="${ch.loIdx}" aria-label="${ch.nombre} dígito bajo" ${st.resuelto ? "disabled" : ""}>${optsLo}</select>
+            </div>
+            ${mostrarAyudasCanal ? `
+              <div class="muted mono" style="font-size:0.78rem;text-align:center;">
+                Tu canal: ${usrVal}₁₀ · ${SN.aBinario(usrVal, 8)}₂
+              </div>
+            ` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Estudio de Color Hex")}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span><strong>Código #RRGGBB:</strong> Convierte cada canal a 2 dígitos Hexadecimales (<code>A=10 … F=15</code>) y observa la mezcla de luz RGB en vivo.</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="conversion-route" style="margin:0.65rem 0 0.85rem;">
+          <span class="base-pill base-${st.fuente}"><span class="pill-role">CANALES EN:</span> ${st.fuente === "binario" ? "Binario (8 bits)" : "Decimal (0–255)"}</span>
+          <span class="conversion-arrow" aria-hidden="true">➜</span>
+          <span class="base-pill base-hex destino"><span class="pill-role">ARMAR COLOR:</span> Hexadecimal #RRGGBB</span>
+        </div>
+
+        <div class="color-compare">
+          <div class="color-swatch-box">
+            <div class="color-swatch" style="background:${objHexStr};" aria-label="Color objetivo"></div>
+            <strong>Color Objetivo</strong>
+            <span class="muted mono" style="font-size:0.84rem;">${st.resuelto ? objHexStr : "#??????"}</span>
+          </div>
+          <div class="color-swatch-box">
+            <div class="color-swatch" style="background:${usrHexStr};" aria-label="Tu mezcla actual"></div>
+            <strong>Tu Mezcla Actual</strong>
+            <span class="mono" style="font-size:0.95rem;font-weight:800;color:var(--primary);">${usrHexStr}</span>
+          </div>
+        </div>
+
+        <div class="rgb-channels">${canalesHtml}</div>
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-color">Verificar color ${usrHexStr}</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button class="btn btn-secondary btn-sm" id="btn-pista-color">Ver pista</button>` : ""}
+        </div>
+
+        ${st.mostrarPista && !st.resuelto ? `
+          <div class="feedback-box info">
+            <strong>Pista para Rojo (${st.objetivo[0]}₁₀):</strong> ${SN.explicarAgrupacionHex(st.objetivo[0], 8)}. Aplica la misma idea a Verde y Azul.
+          </div>
+        ` : ""}
+
+        <div id="color-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("colorhex", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("hex"));
+
+    esc.querySelectorAll("[data-ch-idx]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.chIdx);
+        st.usuarioHex[idx] = sel.value;
+        renderColorHex();
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-color");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        st.mostrarPista = true;
+        renderColorHex();
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-color");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        st.resuelto = true;
+        const ok = usrHexStr === objHexStr;
+        if (ok) {
+          racha++;
+          const ganados = 30 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "colorhex", puntosSesion);
+        } else {
+          racha = 0;
+        }
+        renderColorHex();
+
+        const detalle = canalesMeta
+          .map((ch) => `${ch.clave}: <strong>0x${SN.aHex(ch.objVal).padStart(2, "0")}</strong> = ${ch.objVal}₁₀ = <code>${SN.aBinario(ch.objVal, 8)}₂</code>`)
+          .join(" · ");
+
+        const fb = document.getElementById("color-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? "¡Color exacto igualado!" : `El color objetivo era ${objHexStr}:`}</strong>
+          <p style="margin:0.4rem 0;font-size:0.88rem;">${detalle}</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-color">Siguiente color →</button>
+        `;
+        fb.querySelector("#btn-sig-color").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaColorHex();
+        });
+      });
+    }
+  }
+
   function inicializarEventosJuegos() {
     // Selector de modo de juego
     document.querySelectorAll("[data-modo]").forEach((btn) => {
@@ -798,6 +1542,9 @@
       if (juegoActivo === "cascada") renderCascada();
       else if (juegoActivo === "bcd") renderBCD();
       else if (juegoActivo === "impostor") renderImpostor();
+      else if (juegoActivo === "empaquetador") renderEmpaquetador();
+      else if (juegoActivo === "matriz") renderMatriz();
+      else if (juegoActivo === "colorhex") renderColorHex();
     }
   };
 })();

@@ -2,6 +2,12 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.5` — 3 Nuevos Minijuegos: Empaquetador de Bits, Matriz Lógica y Estudio de Color Hex
+- Implementado **4. Empaquetador de Bits** ([juegos.js](../js/juegos.js)): práctica de atajo directo de derecha a izquierda desde Binario hacia Octal (bloques de 3 bits `4-2-1`) o Hexadecimal (bloques de 4 bits `8-4-2-1`), con marcador visual de ceros de relleno, alternancia de cajas visuales y verificación paso a paso.
+- Implementado **5. Matriz Lógica** ([juegos.js](../js/juegos.js)): puzle de cuadrícula binaria (`3×3` en Inicial, `4×4` en Intermedio y `5×5` en Avanzado) con dirección fija `MSB → LSB` y objetivos simultáneos por filas y columnas en Decimal, Octal y Hexadecimal.
+- Implementado **6. Estudio de Color Hex** ([juegos.js](../js/juegos.js)): mezcla en tiempo real de canales `#RRGGBB` traduciendo valores Decimal o Binario de 8 bits a pares Hexadecimales con comparador visual del color objetivo.
+- Añadidos récords y tutoriales interactivos de 3 pasos + botón **`❓ ¿Cómo funciona?`** para los 3 nuevos minijuegos ([core.js](../js/core.js), [juegos.js](../js/juegos.js)), tarjetas en [index.html](../index.html), estilos responsivos/Pizarrón en [css/styles.css](../css/styles.css), actualización de [README.md](../README.md) y recompilación de [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.4` — Ícono oficial de SisteNume (Web y Ejecutable Windows)
 - Generados los assets optimizados del ícono oficial ([favicon.png](../assets/favicon.png), [icon-512.png](../assets/icon-512.png) y [sistenume.ico](../desktop/sistenume.ico)) con recorte limpio y esquinas redondeadas transparentes.
 - Integrado el ícono en la aplicación web ([index.html](../index.html), [css/styles.css](../css/styles.css)) como favicon, `apple-touch-icon` y logotipo en la barra superior.
