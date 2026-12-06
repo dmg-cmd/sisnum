@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SisteNume — Aprende Sistemas de Numeración Jugando</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra de navegación superior -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-brand">
+      <span class="brand-logo" aria-hidden="true">01</span>
+      <div>
+        <h1 class="brand-title">SisteNume</h1>
+        <span class="brand-subtitle">Decimal · Binario · BCD · Octal · Hex</span>
+      </div>
+    </div>
+
+    <nav class="topbar-nav" id="main-nav" aria-label="Navegación principal">
+      <button class="nav-btn" data-view="inicio" id="nav-inicio">Inicio</button>
+      <button class="nav-btn" data-view="laboratorio" id="nav-laboratorio">Laboratorio</button>
+      <button class="nav-btn" data-view="juegos" id="nav-juegos">Juegos</button>
+      <button class="nav-btn" data-view="aula" id="nav-aula">Aula LAN</button>
+      <button class="nav-btn" data-view="teoria" id="nav-teoria">Mini-Guía</button>
+    </nav>
+
+    <div class="topbar-controls">
+      <span class="nivel-badge" id="badge-nivel" title="Tu nivel actual de aprendizaje">Nivel: Sin evaluar</span>
+      <span class="puntos-badge" id="badge-puntos" title="Puntos acumulados">★ 0</span>
+      <button class="icon-btn" id="btn-ayudas-global" title="Nivel de ayudas visuales">
+        Ayudas: <strong id="lbl-ayudas">Completo</strong>
+      </button>
+      <button class="icon-btn btn-pizarron" id="btn-pizarron" title="Activar Modo Pizarrón (consignas gigantes para proyector)">
+        🖥 Pizarrón
+      </button>
+      <a class="icon-btn btn-cafe" id="btn-cafe" href="https://ko-fi.com/dmg1552" target="_blank" rel="noopener noreferrer" title="¿Te resulta útil SisteNume? ¡Convídame un café en Ko-fi!" aria-label="Convídame un café en Ko-fi">
+        ☕ <span class="btn-cafe-texto">Convídame un café</span>
+      </a>
+      <button class="icon-btn" id="btn-tema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        ☀ / ☾
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="app-container" id="app-main">
+
+    <!-- VISTA 1: INICIO / DIAGNÓSTICO / NIVELACIÓN -->
+    <section class="view active" id="view-inicio" aria-labelledby="inicio-titulo">
+      <div id="inicio-contenido"></div>
+    </section>
+
+    <!-- VISTA 2: LABORATORIO INTERACTIVO -->
+    <section class="view" id="view-laboratorio" aria-labelledby="lab-titulo">
+      <div class="view-header">
+        <div>
+          <h2 id="lab-titulo">Laboratorio de Sistemas</h2>
+          <p class="muted">Activa bits o escribe un valor en cualquier sistema para ver cómo se transforma en tiempo real.</p>
+        </div>
+        <div class="header-actions">
+          <label class="inline-select">
+            Bits:
+            <select id="lab-bits-select">
+              <option value="4">4 bits (0–15)</option>
+              <option value="8" selected>8 bits (0–255)</option>
+            </select>
+          </label>
+          <button class="btn btn-secondary btn-sm" id="lab-btn-aleatorio">Número aleatorio</button>
+          <button class="btn btn-ghost btn-sm" id="lab-btn-limpiar">Poner en 0</button>
+        </div>
+      </div>
+
+      <div id="laboratorio-contenido"></div>
+    </section>
+
+    <!-- VISTA 3: CENTRO DE JUEGOS -->
+    <section class="view" id="view-juegos" aria-labelledby="juegos-titulo">
+      <div id="juegos-menu">
+        <div class="view-header">
+          <div>
+            <h2 id="juegos-titulo">Zona de Juegos</h2>
+            <p class="muted">Aplica lo aprendido en desafíos adaptados a tu nivel. Puedes cambiar el modo de juego en cualquier momento.</p>
+          </div>
+          <div class="modo-selector" role="group" aria-label="Modo de juego">
+            <button class="chip active" data-modo="zen" title="Sin temporizador, aprende a tu ritmo">Modo Zen</button>
+            <button class="chip" data-modo="practica" title="Con pistas y explicación detallada">Modo Práctica</button>
+            <button class="chip" data-modo="arcade" title="Contrarreloj con bonificación de puntos">Modo Arcade</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="juegos-cards">
+          <article class="game-card">
+            <div class="game-card-tag">Binario · Decimal · Octal · Hex</div>
+            <h3>1. Cascada de Bits</h3>
+            <p>Convierte el número objetivo activando los interruptores binarios correctos. En tu nivel actual practicarás las bases recomendadas.</p>
+            <div class="game-card-footer">
+              <span class="best-score" id="best-cascada">Récord: 0 pts</span>
+              <button class="btn btn-primary" data-launch="cascada">Jugar</button>
+            </div>
+          </article>
+
+          <article class="game-card">
+            <div class="game-card-tag tag-bcd">BCD 8421 · 7 Segmentos</div>
+            <h3>2. Relojero BCD</h3>
+            <p>Programa displays de 7 segmentos usando bloques independientes de 4 bits por dígito. ¡Cuidado con los estados prohibidos 1010–1111!</p>
+            <div class="game-card-footer">
+              <span class="best-score" id="best-bcd">Récord: 0 pts</span>
+              <button class="btn btn-primary" data-launch="bcd">Jugar</button>
+            </div>
+          </article>
+
+          <article class="game-card">
+            <div class="game-card-tag tag-mix">Los 5 Sistemas</div>
+            <h3>3. El Impostor Numérico</h3>
+            <p>Detecta cuál de las 4 tarjetas NO equivale al resto o contiene un error de base (como un dígito ilegal o confusión entre Binario y BCD).</p>
+            <div class="game-card-footer">
+              <span class="best-score" id="best-impostor">Récord: 0 pts</span>
+              <button class="btn btn-primary" data-launch="impostor">Jugar</button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Escenario activo del juego -->
+      <div id="juego-escenario" class="hidden"></div>
+    </section>
+
+    <!-- VISTA 4: COMPETENCIA EN AULA LAN -->
+    <section class="view" id="view-aula" aria-labelledby="aula-titulo">
+      <div class="view-header">
+        <div>
+          <h2 id="aula-titulo">Aula LAN — Competencia en Vivo</h2>
+          <p class="muted">Conecta a toda la clase en la misma Wi-Fi para competir en tiempo real y medir qué temas repasar.</p>
+        </div>
+      </div>
+      <div id="aula-contenido"></div>
+    </section>
+
+    <!-- VISTA 5: MINI-GUÍA / TEORÍA INTERACTIVA -->
+    <section class="view" id="view-teoria" aria-labelledby="teoria-titulo">
+      <div class="view-header">
+        <div>
+          <h2 id="teoria-titulo">Mini-Guía de Sistemas de Numeración</h2>
+          <p class="muted">Cápsulas breves y visuales para consultar antes o durante los juegos.</p>
+        </div>
+      </div>
+      <div id="teoria-contenido"></div>
+    </section>
+  </main>
+
+  <!-- Modal reutilizable para micro-teoría rápida durante el juego -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-titulo">Cápsula rápida</h3>
+        <button class="icon-btn" id="modal-cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-cuerpo"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="modal-aceptar">Entendido, ¡a practicar!</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span>SisteNume v0.1.3 — Aplicación didáctica 100% HTML/CSS/JS offline · Sin anuncios</span>
+    <div class="footer-actions">
+      <a class="link-btn link-cafe" href="https://ko-fi.com/dmg1552" target="_blank" rel="noopener noreferrer" title="Apoyar el proyecto en Ko-fi">☕ Convídame un café</a>
+      <button class="link-btn" id="btn-rehacer-diagnostico">Cambiar nivel / Repetir nivelación</button>
+    </div>
+  </footer>
+
+  <!-- Scripts ordenados (compatibles con apertura directa file:// sin servidor) -->
+  <script src="js/core.js"></script>
+  <script src="js/teoria.js"></script>
+  <script src="js/diagnostico.js"></script>
+  <script src="js/laboratorio.js"></script>
+  <script src="js/juegos.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/aula.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

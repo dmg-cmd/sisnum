@@ -1,0 +1,13 @@
+# Datos de alumnos y estadísticas generadas en el aula (privacidad)
+estadisticas/*
+!estadisticas/.gitkeep
+lista_alumnos/*
+!lista_alumnos/ejemplo_curso.csv
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.log

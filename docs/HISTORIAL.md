@@ -1,0 +1,73 @@
+# Historial de Versiones — SisteNume
+
+Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
+
+## `0.1.3` — Publicación en GitHub y GitHub Pages para Alumnos
+- Ajustada la detección de red local en [aula.js](../js/aula.js) (`esHostLanPrivado()`) para que al abrir SisteNume desde GitHub Pages (`https://dmg-cmd.github.io/sisnum/`) los alumnos accedan con la interfaz completa (Inicio, Tutorial, Laboratorio, Juegos y Mini-Guía), reservando el modo cliente LAN exclusivamente para conexiones `http://` de red local.
+- Configurada la publicación estática automática mediante [pages.yml](../.github/workflows/pages.yml), [.nojekyll](../.nojekyll) y [.gitignore](../.gitignore) (protegiendo listas reales de alumnos y estadísticas generadas en el aula).
+- Convertidos los enlaces internos de la documentación a rutas relativas portables y actualizado [README.md](../README.md) e [index.html](../index.html) a la versión `0.1.3`.
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.1.2` — Tutorial Inicial por Sistema de Numeración y Onboarding de 3 Pasos en Juegos
+- Añadido **Tutorial Inicial paso a paso por cada sistema de numeración** (**Decimal, Binario, BCD 8421, Octal y Hexadecimal**) antes de comenzar ([teoria.js](../js/teoria.js), [diagnostico.js](../js/diagnostico.js)), con pestañas por sistema, símbolos válidos, ejemplos rápidos, alertas clave y botón **Saltar tutorial →** siempre visible (y reabrible desde Inicio y Mini-Guía).
+- Implementado **onboarding interactivo de 3 pasos** al iniciar por primera vez cada minijuego (*Cascada de Bits*, *Relojero BCD* y *El Impostor Numérico*) junto con el botón siempre visible **`❓ ¿Cómo funciona?`** en el HUD de los 3 juegos ([juegos.js](../js/juegos.js)), con pausa automática del reloj en Modo Arcade.
+- Reforzada la validación pedagógica en [core.js](../js/core.js) para indicar exactamente qué carácter ilegal ingresó el alumno y por qué no pertenece a esa base.
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.1.1` — Botón de Apoyo ("Convídame un café")
+- Añadido botón compacto y visible **`☕ Convídame un café`** en la barra superior ([index.html](../index.html), [css/styles.css](../css/styles.css)) y enlace discreto en el pie de página apuntando a `https://ko-fi.com/dmg1552`, compatible con tema oscuro/claro, Modo Pizarrón y oculto automáticamente en clientes alumno del Aula LAN.
+- Añadida sección de apoyo en [README.md](../README.md).
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.1.0` — Selector de IP/Adaptador de Red y Soporte Nativo de Excel (`.xlsx`)
+- Añadido **selector de Red / IP** en el Panel Docente ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs), [aula.js](../js/aula.js)) listando todos los adaptadores IPv4 activos con nombre real (priorizando Wi-Fi y Ethernet físicos y marcando los adaptadores virtuales como VirtualBox/WSL/VMware), regenerando el Código QR al instante y guardando la preferencia.
+- Implementado **lector nativo de archivos Microsoft Excel (`.xlsx`)** sin dependencias externas (`ZipArchive` + `XmlDocument`), permitiendo colocar planillas `.xlsx` directamente en `lista_alumnos/` o cargarlas desde el botón **"📂 Cargar Excel (.xlsx / .csv / .txt)"** sin modificar el archivo original.
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.0.9` — QR Pantalla Completa HD, Separación Estricta Docente/Alumno y Excel Multi-Hoja de Evolución
+- **QR a pantalla completa en Alta Definición** ([qr.js](../js/qr.js)): al hacer clic sobre el QR en el Panel Docente, se proyecta en pantalla completa vectorial de alto contraste (negro puro sobre blanco puro con margen amplio) optimizado para cámaras de teléfonos antiguos.
+- **Separación estricta Servidor Docente vs. Alumnos** ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs), [aula.js](../js/aula.js), [app.js](../js/app.js)): eliminado el selector de rol; la PC servidor entra siempre al Panel Docente y los teléfonos remotos entran directo como Alumnos con interfaz limpia y endpoints docentes bloqueados (`403`) para clientes remotos.
+- **Importación de listas sin modificar originales + Excel Multi-Hoja de Evolución:** el docente puede subir archivos `.csv`/`.txt` desde pantalla o usar la carpeta `lista_alumnos/` (solo lectura). Cada sesión se guarda automáticamente en `estadisticas/SisteNume_Estadisticas.xls` (compatible con Excel y Google Sheets) con **3 hojas separadas**: `Evaluaciones_Alumnos`, `Datos_Anonimos` y `Evolucion_Curso`, además de mostrar la evolución en pantalla.
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.0.8` — Corrección de estabilidad del Servidor Aula LAN
+- Corregido en [SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs) el cierre prematuro del servidor HTTP LAN cuando Edge/Chrome delega la ventana a un proceso existente (provocaba *"No se pudo contactar con el servidor LAN de SisteNume"* al abrir la pestaña Aula LAN).
+- Añadida notificación inicial y menú contextual mejorado en la bandeja del sistema (incluyendo copiar URL LAN y cierre explícito del servidor).
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.0.7` — Modo Aula LAN (Wi-Fi + Código QR Offline + Anónimo o Examen Excel/CSV)
+- Integrado servidor HTTP LAN ultraligero (`TcpListener`, sin permisos de administrador) dentro de [SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs) con icono de bandeja y control de revisión (`rev`) para reducir al mínimo el consumo de datos en la Wi-Fi del aula (~35 bytes sin cambios).
+- Creado generador de **Código QR 100% offline** ([qr.js](../js/qr.js)) para proyectar en el pizarrón sin acceso a internet.
+- Implementada la pestaña **Aula LAN** ([aula.js](../js/aula.js)) con redirección automática para celulares que escanean el QR, **Modo Anónimo** (repaso rápido en 1 toque), **Modo Examen con Nota** cargando planillas `.csv`/`.txt` desde la carpeta [lista_alumnos/](../lista_alumnos/ejemplo_curso.csv), **Termómetro del Grupo por Sistema** y exportación directa de notas en **Excel/CSV** (`/api/aula/exportar.csv`).
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.0.6` — Relojero BCD sin pistas anticipadas (displays apagados hasta probar)
+- Modificado *Relojero BCD* ([juegos.js](../js/juegos.js) y [core.js](../js/core.js)) para mantener los displays de 7 segmentos apagados y ocultar el valor decimal y las alertas de error (`1010–1111`) hasta que el alumno pulsa **"Probar y encender displays"**, evitando la resolución por tanteo visual.
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto.
+
+## `0.0.5` — Prueba de Nivelación Dinámica y Aleatoria
+- Reemplazado el banco fijo de preguntas de [diagnostico.js](../js/diagnostico.js) por un **generador dinámico**: cada intento crea 5 preguntas nuevas con valores aleatorios, distractores plausibles, orden de opciones barajado y variantes alternadas para Octal (dígito ilegal o agrupación 6 bits), Hexadecimal (letra A–F o bloque de 4 bits) y BCD (conversión de 2 dígitos o detección de código prohibido `1010–1111`).
+- Recompilado [SisteNume.exe](../SisteNume.exe) en la raíz del proyecto con la actualización.
+
+## `0.0.4` — Modo Pizarrón para Aula y Ejecutable Portable (`SisteNume.exe`)
+- Añadido **Modo Pizarrón / Proyector** (`🖥 Pizarrón`) en la barra superior con pantalla completa opcional y tipografía/controles ampliados (números objetivo gigantes, píldoras `DE: ➜ PASAR A:` destacadas, interruptores de bits y displays de 7 segmentos agrandados, pie de página oculto).
+- Creado lanzador autocontenido en C# ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs)) y script de compilación ([build_exe.ps1](../desktop/build_exe.ps1)).
+- Compilado ejecutable único portable [SisteNume.exe](../SisteNume.exe) (~106.5 KB) en la raíz del proyecto con todos los recursos web embebidos y soporte para `--pizarron`.
+
+## `0.0.3` — Indicadores visuales destacados de Base Origen ➜ Base Destino
+- Añadida banda visual de conversión **`DE: [Base Origen] ➜ PASAR A: [Base Destino]`** con código de color propio por sistema y realce de alto contraste en la base destino (en *Cascada de Bits*, *Relojero BCD* y la *Prueba Breve de Nivelación*).
+- Añadida etiqueta explícita sobre la zona de respuesta indicando la base final esperada.
+- Resaltadas con píldoras de color por sistema las 4 tarjetas de *El Impostor Numérico* para evitar confusiones al leer rápido.
+
+## `0.0.2` — Implementación del Primer MVP (HTML/CSS/JS puro)
+- Creación de la aplicación web portable y offline (`index.html`, `css/styles.css` y módulos en `js/`) ejecutable directamente con doble clic en PC, tablet y móvil.
+- Implementación del **Diagnóstico Inicial** (nivel de aprendizaje y saberes previos) + **Prueba Breve de Nivelación** de 5 preguntas con ajuste automático de dificultad y ayudas.
+- Implementación del **Laboratorio Interactivo** con los 5 sistemas (Decimal, Binario, BCD 8421, Octal, Hexadecimal), agrupadores visuales de 3 y 4 bits, displays virtuales de 7 segmentos y validación pedagógica.
+- Implementación de los **3 minijuegos MVP** (*Cascada de Bits*, *Relojero BCD* con detector de estados prohibidos `1010–1111`, y *El Impostor Numérico*) con **Modo Zen, Práctica y Arcade**, selector de ayudas visuales (`Completo / Parcial / Experto`) y micro-teoría integrada.
+- Creación de la **Mini-Guía interactiva** con cápsulas teóricas y tabla comparativa `0–15`.
+
+## `0.0.1` — Investigación y Planificación Inicial
+- Investigación de aplicaciones didácticas y comerciales de sistemas de numeración (Decimal, Binario, BCD, Octal y Hexadecimal).
+- Análisis de reseñas y quejas frecuentes de usuarios en apps comerciales (Google Play, App Store y Reddit) y definición de soluciones pedagógicas y de UX.
+- Creación del documento de investigación, alternativas tecnológicas, catálogo de juegos propuestos y hoja de ruta en `INVESTIGACION_Y_PLAN.md`.
+- Inicialización de la documentación base del repositorio (`README.md` y `docs/HISTORIAL.md`).

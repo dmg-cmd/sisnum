@@ -1,0 +1,39 @@
+# SisteNume
+
+**Versión actual:** `0.1.3`
+
+Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (offline, sin instalación y sin anuncios) para aprender y practicar los sistemas de numeración **Decimal, Binario, BCD (8421), Octal y Hexadecimal** en computadoras, tablets, teléfonos y proyectores de aula.
+
+## Acceso directo para alumnos (Web)
+
+- **Abrir en línea (GitHub Pages):** [https://dmg-cmd.github.io/sisnum/](https://dmg-cmd.github.io/sisnum/)
+  *(Funciona en cualquier navegador de celular, tablet o computadora sin instalar nada).*
+
+## Cómo ejecutar en modo offline / aula
+
+- **En Windows (Docente / Proyector / Pendrive / Aula LAN):** ejecuta directamente [SisteNume.exe](./SisteNume.exe) (único archivo autocontenido que abre en ventana limpia maximizada e incluye servidor Wi-Fi LAN con Código QR y planillas Excel).
+  - *Tip para proyección directa:* puedes ejecutar `SisteNume.exe --pizarron` para abrir directamente en **Modo Pizarrón** con consignas y números gigantes.
+  - Para recompilar tras editar archivos HTML/CSS/JS: ejecuta `powershell -ExecutionPolicy Bypass -File .\desktop\build_exe.ps1`.
+- **En cualquier dispositivo (PC, Mac, Linux, Tablet, Teléfono):** abre [index.html](./index.html) directamente en cualquier navegador moderno. No requiere servidor ni internet.
+
+## Qué incluye SisteNume
+
+- **Tutorial Inicial por cada sistema de numeración (salteable):** recorrido rápido por Decimal, Binario, BCD (8421), Octal y Hexadecimal antes de empezar.
+- **Diagnóstico inicial y prueba dinámica de nivelación (5 preguntas):** ajusta automáticamente la cantidad de bits, los displays BCD y las ayudas visuales (`Completo / Parcial / Experto`).
+- **Laboratorio Interactivo:** interruptores de bits (`MSB → LSB`), conversión en vivo entre los 5 sistemas, validación pedagógica detallada por carácter ilegal, agrupadores de 3 bits (Octal) y 4 bits (Hex), y comparador **Binario puro vs. BCD** con displays virtuales de 7 segmentos.
+- **3 Minijuegos adaptados al nivel** (en **Modo Zen**, **Modo Práctica** o **Modo Arcade**), cada uno con onboarding interactivo de 3 pasos y botón **`❓ ¿Cómo funciona?`**:
+  1. **Cascada de Bits** (Decimal / Octal / Hex → Binario).
+  2. **Relojero BCD** (displays de 7 segmentos apagados hasta probar y alerta de códigos prohibidos `1010–1111`).
+  3. **El Impostor Numérico** (caza la tarjeta falsa o con error conceptual entre los 5 sistemas).
+- **Modo Aula LAN (en `SisteNume.exe`):** competencia en vivo por Wi-Fi con Código QR HD offline, modo Anónimo o Examen con planillas `.xlsx`/`.csv` y exportación de estadísticas en Excel.
+- **Micro-teoría integrada y Mini-Guía:** cápsulas breves durante el juego y tabla de equivalencias `0–15`.
+
+## Documentación del Proyecto
+
+- [Investigación de mercado, análisis de quejas y planificación](./INVESTIGACION_Y_PLAN.md)
+- [Resumen y análisis FODA](./docs/SisteNume_Resumen_FODA.md)
+- [Historial de versiones](./docs/HISTORIAL.md)
+
+## Apoyo al Proyecto
+
+Si **SisteNume** te resulta útil en el aula o para estudiar, puedes apoyar su desarrollo invitando un café en [Ko-fi](https://ko-fi.com/dmg1552).
