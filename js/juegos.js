@@ -111,7 +111,7 @@
         },
         {
           subtitulo: "3. Verifica la cuadrícula completa",
-          texto: "Con ayudas activas, las pistas de fila/columna se iluminarán en verde al coincidir. Cuando todo cuadre, pulsa <strong>Verificar matriz</strong>.",
+          texto: "Las filas y columnas no mostrarán si están correctas hasta que termines de colocar los 1 y pulses <strong>Verificar matriz</strong>, evitando el tanteo visual.",
           demo: `<div class="onboarding-demo">¿Trabado? Usa <strong>Ver pista</strong> (en Zen/Práctica) para revelar un bit clave.</div>`
         }
       ]
@@ -1147,7 +1147,6 @@
     const esc = document.getElementById("juego-escenario");
     const st = matrizState;
     const mostrarPesos = SN.estado.ayudas === "completo";
-    const mostrarProgreso = SN.estado.ayudas !== "experto";
     const etiquetaBase = st.base === "hex" ? "Hexadecimal (16)" : st.base === "octal" ? "Octal (8)" : "Decimal (10)";
 
     const valsFilas = st.usuario.map((fila) => parseInt(fila.join(""), 2));
@@ -1182,7 +1181,6 @@
         const okFila = valsFilas[r] === st.objFilas[r];
         let clsTarget = "";
         if (st.resuelto) clsTarget = okFila ? "ok" : "err";
-        else if (mostrarProgreso && okFila) clsTarget = "ok";
 
         return `
           <tr>
@@ -1201,7 +1199,6 @@
       const okCol = valsCols[c] === st.objCols[c];
       let clsTarget = "";
       if (st.resuelto) clsTarget = okCol ? "ok" : "err";
-      else if (mostrarProgreso && okCol) clsTarget = "ok";
 
       footerColsHtml += `
         <td>

@@ -2,6 +2,10 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.7` — Matriz Lógica sin pistas anticipadas (validación al verificar)
+- Modificado *Matriz Lógica* ([juegos.js](../js/juegos.js)) para que las filas y columnas no muestren si están correctas ni se iluminen en verde mientras el alumno coloca los `1`, revelando los aciertos/errores recién al pulsar **"Verificar matriz"**, evitando el tanteo visual.
+- Actualizada la versión a **`0.1.7`** en [index.html](../index.html) (con `js/juegos.js?v=0.1.7` y `css/styles.css?v=0.1.7`), [README.md](../README.md) y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.6` — Versión visible junto al título y mayor contraste del botón de café
 - Añadida la insignia de versión **`v0.1.6`** directamente junto al nombre **SisteNume** en la barra superior ([index.html](../index.html), [css/styles.css](../css/styles.css)).
 - Mejorado el contraste y visibilidad del botón compacto **`☕ Convídame un café`** en la barra superior (`white-space: nowrap` y fondo ámbar de alto contraste para tema oscuro y claro) con recarga de estilos (`css/styles.css?v=0.1.6`).
