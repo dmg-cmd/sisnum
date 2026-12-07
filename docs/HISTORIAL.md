@@ -2,6 +2,11 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.6` — Versión visible junto al título y mayor contraste del botón de café
+- Añadida la insignia de versión **`v0.1.6`** directamente junto al nombre **SisteNume** en la barra superior ([index.html](../index.html), [css/styles.css](../css/styles.css)).
+- Mejorado el contraste y visibilidad del botón compacto **`☕ Convídame un café`** en la barra superior (`white-space: nowrap` y fondo ámbar de alto contraste para tema oscuro y claro) con recarga de estilos (`css/styles.css?v=0.1.6`).
+- Actualizados [README.md](../README.md) y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.5` — 3 Nuevos Minijuegos: Empaquetador de Bits, Matriz Lógica y Estudio de Color Hex
 - Implementado **4. Empaquetador de Bits** ([juegos.js](../js/juegos.js)): práctica de atajo directo de derecha a izquierda desde Binario hacia Octal (bloques de 3 bits `4-2-1`) o Hexadecimal (bloques de 4 bits `8-4-2-1`), con marcador visual de ceros de relleno, alternancia de cajas visuales y verificación paso a paso.
 - Implementado **5. Matriz Lógica** ([juegos.js](../js/juegos.js)): puzle de cuadrícula binaria (`3×3` en Inicial, `4×4` en Intermedio y `5×5` en Avanzado) con dirección fija `MSB → LSB` y objetivos simultáneos por filas y columnas en Decimal, Octal y Hexadecimal.
