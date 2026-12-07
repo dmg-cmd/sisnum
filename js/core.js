@@ -23,7 +23,17 @@
       impostor: false,
       empaquetador: false,
       matriz: false,
-      colorhex: false
+      colorhex: false,
+      campana: false,
+      sumador: false,
+      ascii: false
+    },
+    campanaEstrellas: {
+      m1: 0,
+      m2: 0,
+      m3: 0,
+      m4: 0,
+      m5: 0
     },
     records: {
       cascada: 0,
@@ -31,7 +41,10 @@
       impostor: 0,
       empaquetador: 0,
       matriz: 0,
-      colorhex: 0
+      colorhex: 0,
+      campana: 0,
+      sumador: 0,
+      ascii: 0
     }
   };
 
@@ -91,6 +104,7 @@
         parsed,
         {
           tutorialesJuegos: Object.assign({}, ESTADO_INICIAL.tutorialesJuegos, parsed.tutorialesJuegos || {}),
+          campanaEstrellas: Object.assign({}, ESTADO_INICIAL.campanaEstrellas, parsed.campanaEstrellas || {}),
           records: Object.assign({}, ESTADO_INICIAL.records, parsed.records || {})
         }
       );

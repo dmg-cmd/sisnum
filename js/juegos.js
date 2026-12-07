@@ -135,6 +135,66 @@
           demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Si tienes dudas en Avanzado, usa <strong>Ver pista</strong> para ver el primer canal resuelto.</div>`
         }
       ]
+    },
+    campana: {
+      titulo: "¿Cómo funciona Desafío Campaña?",
+      pasos: [
+        {
+          subtitulo: "1. Recorre los 5 mundos temáticos",
+          texto: "Cada mundo entrena un sistema clave: <strong>Binario/Decimal</strong>, <strong>Octal</strong>, <strong>Hexadecimal</strong>, <strong>BCD 8421</strong> y un <strong>Gran Desafío Mixto</strong>.",
+          demo: `<div class="onboarding-demo">🌍 5 Mundos · 5 retos por mundo · Hasta <strong>15 ★</strong> en total</div>`
+        },
+        {
+          subtitulo: "2. Gana estrellas según tus aciertos",
+          texto: "Consigue <strong>★★★</strong> con 5/5 aciertos, <strong>★★</strong> con 4/5 o <strong>★</strong> con 3/5. Puedes rejugar cualquier mundo para mejorar tus estrellas.",
+          demo: `<div class="onboarding-demo">🥇 <strong>5/5 = ★★★</strong> · 🥈 <strong>4/5 = ★★</strong> · 🥉 <strong>3/5 = ★</strong></div>`
+        },
+        {
+          subtitulo: "3. Aprende con cada explicación",
+          texto: "Al responder cada reto verás inmediatamente por qué es correcto o cómo se convierte paso a paso.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> ¡Completa los 5 mundos para dominar todos los sistemas!</div>`
+        }
+      ]
+    },
+    sumador: {
+      titulo: "¿Cómo funciona Sumador de Bits?",
+      pasos: [
+        {
+          subtitulo: "1. Suma de derecha a izquierda (LSB → MSB)",
+          texto: "En binario solo hay 4 combinaciones básicas: <code>0+0=0</code>, <code>0+1=1</code>, <code>1+1=0</code> (llevas <strong>1</strong>) y <code>1+1+1=1</code> (llevas <strong>1</strong>).",
+          demo: `<div class="onboarding-demo mono"><code>1 + 1 = 10₂</code> (escribes <strong>0</strong> y llevas <strong>1</strong>)</div>`
+        },
+        {
+          subtitulo: "2. Usa la fila superior de Acarreo (Carry)",
+          texto: "La fila superior es tu borrador interactivo para anotar los <code>1</code> que te llevas de una columna a la izquierda.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> El bit extra de la izquierda en el resultado recibe el acarreo final.</div>`
+        },
+        {
+          subtitulo: "3. Verifica el resultado completo",
+          texto: "Toca los botones de la fila inferior para armar la suma binaria y pulsa <strong>Verificar suma</strong>.",
+          demo: `<div class="onboarding-demo mono">Ejemplo: <code>0101₂ (5) + 0011₂ (3) = 01000₂ (8)</code></div>`
+        }
+      ]
+    },
+    ascii: {
+      titulo: "¿Cómo funciona Descifrador ASCII / Hex?",
+      pasos: [
+        {
+          subtitulo: "1. Cada letra ocupa 1 byte (8 bits / 2 dígitos Hex)",
+          texto: "En memoria, los textos se guardan como números según el estándar <strong>ASCII</strong>. Por ejemplo, la letra <code>A</code> es el número <code>65₁₀</code> = <code>0x41</code> = <code>0100 0001₂</code>.",
+          demo: `<div class="onboarding-demo mono"><code>0x48</code> (72) → <strong>H</strong> · <code>0x49</code> (73) → <strong>I</strong></div>`
+        },
+        {
+          subtitulo: "2. Usa la tabla ASCII de referencia",
+          texto: "Puedes abrir o cerrar la tabla <strong>A–Z</strong> en cualquier momento para buscar cada código hexadecimal o binario y escribir la letra debajo.",
+          demo: `<div class="onboarding-demo">💡 <strong>Truco:</strong> En Hex, las letras <code>A–O</code> empiezan con <code>0x4...</code> y <code>P–Z</code> con <code>0x5...</code></div>`
+        },
+        {
+          subtitulo: "3. Descifra la palabra secreta",
+          texto: "Escribe las letras en cada casilla (el cursor salta solo al siguiente byte) y pulsa <strong>Verificar mensaje</strong>.",
+          demo: `<div class="onboarding-demo mono"><code>0x42 0x49 0x54</code> ⇒ <strong>BIT</strong></div>`
+        }
+      ]
     }
   };
 
@@ -254,7 +314,10 @@
       ["best-impostor", "impostor"],
       ["best-empaquetador", "empaquetador"],
       ["best-matriz", "matriz"],
-      ["best-colorhex", "colorhex"]
+      ["best-colorhex", "colorhex"],
+      ["best-campana", "campana"],
+      ["best-sumador", "sumador"],
+      ["best-ascii", "ascii"]
     ];
     mapa.forEach(([elId, clave]) => {
       const el = document.getElementById(elId);
@@ -311,6 +374,9 @@
     else if (tipo === "empaquetador") iniciarEmpaquetador();
     else if (tipo === "matriz") iniciarMatriz();
     else if (tipo === "colorhex") iniciarColorHex();
+    else if (tipo === "campana") iniciarCampana();
+    else if (tipo === "sumador") iniciarSumador();
+    else if (tipo === "ascii") iniciarAscii();
 
     if (!SN.estado.tutorialesJuegos || !SN.estado.tutorialesJuegos[tipo]) {
       abrirOnboardingJuego(tipo, true);
@@ -1745,6 +1811,705 @@
     }
   }
 
+  /* ========================================================================
+     JUEGO 7: DESAFÍO CAMPAÑA (5 Mundos Temáticos · Medallas y Estrellas)
+     ======================================================================== */
+  const MUNDOS_CAMPANA = [
+    { id: "m1", num: 1, nombre: "Mundo 1: Binario y Decimal", desc: "Potencias de 2, MSB → LSB y conversiones de 4 a 6 bits.", baseTag: "Binario · Decimal", clave: "binario" },
+    { id: "m2", num: 2, nombre: "Mundo 2: El Reino Octal", desc: "Dígitos válidos (0–7) y agrupación rápida en bloques de 3 bits.", baseTag: "Octal (Base 8)", clave: "octal" },
+    { id: "m3", num: 3, nombre: "Mundo 3: Dominio Hexadecimal", desc: "Letras A–F y bloques de 4 bits (nibbles) sin pasar por decimal.", baseTag: "Hex (Base 16)", clave: "hex" },
+    { id: "m4", num: 4, nombre: "Mundo 4: Código BCD (8421)", desc: "4 bits por dígito decimal y detección de estados prohibidos 1010–1111.", baseTag: "BCD 8421", clave: "bcd" },
+    { id: "m5", num: 5, nombre: "Mundo 5: Gran Desafío Mixto", desc: "Prueba final combinando los 5 sistemas de numeración.", baseTag: "Los 5 Sistemas", clave: "decimal" }
+  ];
+
+  let campState = { vista: "mapa", mundo: null, preguntas: [], idx: 0, aciertos: 0, elegido: null, puntosMundo: 0 };
+
+  function iniciarCampana() {
+    detenerTimer();
+    campState = { vista: "mapa", mundo: null, preguntas: [], idx: 0, aciertos: 0, elegido: null, puntosMundo: 0 };
+    renderCampana();
+  }
+
+  function barajarOpcionesCamp(correcta, distractores) {
+    const lista = [correcta];
+    for (let i = 0; i < distractores.length && lista.length < 4; i++) {
+      if (distractores[i] && lista.indexOf(distractores[i]) === -1) lista.push(distractores[i]);
+    }
+    const bar = SN.barajar(lista);
+    return { opciones: bar, correcta: bar.indexOf(correcta) };
+  }
+
+  function generarRetoMundo(mundoId) {
+    if (mundoId === "m1") {
+      if (Math.random() < 0.5) {
+        const n = SN.aleatorioEntre(5, 31);
+        const bits = n > 15 ? 5 : 4;
+        const bin = SN.aBinario(n, bits);
+        const d = SN.barajar([-4, -2, -1, 1, 2, 4]).map((off) => `${Math.max(1, n + off)}₁₀`);
+        const pack = barajarOpcionesCamp(`${n}₁₀`, d);
+        return {
+          origen: { clave: "binario", label: `Binario (${bits} bits)` },
+          destino: { clave: "decimal", label: "Decimal (Base 10)" },
+          enunciado: `¿A qué número decimal equivale <span class="mono">${bin}₂</span>?`,
+          opciones: pack.opciones,
+          correcta: pack.correcta,
+          explicacion: SN.explicarPesosBinarios(n, bits)
+        };
+      }
+      const n = SN.aleatorioEntre(3, 15);
+      const corr = `${SN.aBinario(n, 4)}₂`;
+      const d = SN.barajar([0, 1, 2, 3]).map((b) => `${SN.aBinario(n ^ (1 << b), 4)}₂`);
+      const pack = barajarOpcionesCamp(corr, d);
+      return {
+        origen: { clave: "decimal", label: "Decimal (Base 10)" },
+        destino: { clave: "binario", label: "Binario (4 bits)" },
+        enunciado: `¿Cómo se escribe <span class="mono">${n}₁₀</span> en Binario de 4 bits?`,
+        opciones: pack.opciones,
+        correcta: pack.correcta,
+        explicacion: SN.explicarPesosBinarios(n, 4)
+      };
+    }
+
+    if (mundoId === "m2") {
+      if (Math.random() < 0.5) {
+        const digIlegal = Math.random() < 0.5 ? "8" : "9";
+        const inv = `${SN.aleatorioEntre(1, 7)}${digIlegal}₈`;
+        const valids = [];
+        while (valids.length < 3) {
+          const cand = `${SN.aOctal(SN.aleatorioEntre(8, 63))}₈`;
+          if (valids.indexOf(cand) === -1) valids.push(cand);
+        }
+        const pack = barajarOpcionesCamp(inv, valids);
+        return {
+          origen: null,
+          destino: { clave: "octal", label: "Octal (Base 8)" },
+          enunciado: "¿Cuál de estos números NO puede existir en Octal?",
+          opciones: pack.opciones,
+          correcta: pack.correcta,
+          explicacion: `En Octal solo existen dígitos del 0 al 7. El '${digIlegal}' hace imposible a ${inv}.`
+        };
+      }
+      const n = SN.aleatorioEntre(9, 62);
+      const bin6 = SN.aBinario(n, 6);
+      const corr = `${SN.aOctal(n)}₈`;
+      const d = SN.barajar([-8, -2, -1, 1, 2, 8]).map((o) => `${SN.aOctal(Math.max(1, n + o))}₈`);
+      const pack = barajarOpcionesCamp(corr, d);
+      return {
+        origen: { clave: "binario", label: "Binario (6 bits)" },
+        destino: { clave: "octal", label: "Octal (Base 8)" },
+        enunciado: `Agrupando de a 3 bits, ¿a qué Octal equivale <span class="mono">${bin6.slice(0, 3)} ${bin6.slice(3)}₂</span>?`,
+        opciones: pack.opciones,
+        correcta: pack.correcta,
+        explicacion: SN.explicarAgrupacionOctal(n, 6)
+      };
+    }
+
+    if (mundoId === "m3") {
+      if (Math.random() < 0.5) {
+        const n = SN.aleatorioEntre(10, 15);
+        const bin4 = SN.aBinario(n, 4);
+        const corr = `0x${SN.aHex(n)}`;
+        const d = SN.barajar(["A", "B", "C", "D", "E", "F"]).filter((l) => l !== SN.aHex(n)).map((l) => `0x${l}`);
+        const pack = barajarOpcionesCamp(corr, d);
+        return {
+          origen: { clave: "binario", label: "Binario (4 bits)" },
+          destino: { clave: "hex", label: "Hexadecimal (16)" },
+          enunciado: `¿Qué dígito Hexadecimal corresponde a <span class="mono">${bin4}₂</span>?`,
+          opciones: pack.opciones,
+          correcta: pack.correcta,
+          explicacion: `${SN.explicarPesosBinarios(n, 4)} ⇒ 0x${SN.aHex(n)}.`
+        };
+      }
+      const n = SN.aleatorioEntre(18, 127);
+      const corr = `${n}₁₀`;
+      const d = SN.barajar([-16, -2, -1, 1, 2, 16]).map((o) => `${Math.max(1, n + o)}₁₀`);
+      const pack = barajarOpcionesCamp(corr, d);
+      return {
+        origen: { clave: "hex", label: "Hexadecimal (16)" },
+        destino: { clave: "decimal", label: "Decimal (Base 10)" },
+        enunciado: `¿Qué valor decimal representa <span class="mono">0x${SN.aHex(n)}</span>?`,
+        opciones: pack.opciones,
+        correcta: pack.correcta,
+        explicacion: `0x${SN.aHex(n)} = ${n}₁₀ (${SN.explicarAgrupacionHex(n, 8)}).`
+      };
+    }
+
+    if (mundoId === "m4") {
+      if (Math.random() < 0.5) {
+        const n = SN.aleatorioEntre(12, 59);
+        const corr = SN.aBCD(n);
+        const d = [
+          SN.aBinario(n, 8),
+          SN.aBCD(n + 1),
+          SN.aBCD(Math.max(10, n - 10))
+        ];
+        const pack = barajarOpcionesCamp(corr, d);
+        return {
+          origen: { clave: "decimal", label: "Decimal (Base 10)" },
+          destino: { clave: "bcd", label: "BCD (8421)" },
+          enunciado: `¿Cómo se codifica <span class="mono">${n}₁₀</span> en <strong>BCD 8421</strong>?`,
+          opciones: pack.opciones,
+          correcta: pack.correcta,
+          explicacion: SN.explicarBCD(n)
+        };
+      }
+      const proh = SN.aleatorioEntre(10, 15);
+      const pBin = SN.aBinario(proh, 4);
+      const valids = SN.barajar([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3).map((v) => SN.aBinario(v, 4));
+      const pack = barajarOpcionesCamp(pBin, valids);
+      return {
+        origen: null,
+        destino: { clave: "bcd", label: "BCD (8421)" },
+        enunciado: "¿Cuál de estos bloques de 4 bits está <strong>PROHIBIDO</strong> en BCD?",
+        opciones: pack.opciones,
+        correcta: pack.correcta,
+        explicacion: `${pBin} vale ${proh}₁₀. En BCD solo se usan códigos del 0000 (0) al 1001 (9).`
+      };
+    }
+
+    const subs = ["m1", "m2", "m3", "m4"];
+    return generarRetoMundo(subs[SN.aleatorioEntre(0, subs.length - 1)]);
+  }
+
+  function iniciarMundoCampana(mundo) {
+    const pregs = [];
+    for (let i = 0; i < 5; i++) pregs.push(generarRetoMundo(mundo.id));
+    campState = {
+      vista: "jugando",
+      mundo,
+      preguntas: pregs,
+      idx: 0,
+      aciertos: 0,
+      elegido: null,
+      puntosMundo: 0
+    };
+    renderCampana();
+  }
+
+  function renderCampana() {
+    const esc = document.getElementById("juego-escenario");
+    const est = SN.estado.campanaEstrellas || {};
+
+    if (campState.vista === "mapa") {
+      const totalEst = MUNDOS_CAMPANA.reduce((acc, m) => acc + (est[m.id] || 0), 0);
+      const mundosHtml = MUNDOS_CAMPANA.map((m) => {
+        const s = est[m.id] || 0;
+        const starsHtml = [1, 2, 3]
+          .map((n) => `<span class="${n <= s ? "star-on" : "star-off"}">★</span>`)
+          .join("");
+        const medalla = s === 3 ? "🥇 Dominado" : s >= 1 ? "🏅 Completado" : "🔓 Disponible";
+        return `
+          <article class="mundo-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <span class="base-pill base-${m.clave}">${m.baseTag}</span>
+              <span class="muted" style="font-size:0.78rem;font-weight:700;">${medalla}</span>
+            </div>
+            <h3 style="margin:0.55rem 0 0.25rem;font-size:1.05rem;">${m.nombre}</h3>
+            <p class="muted" style="margin:0 0 0.75rem;font-size:0.86rem;">${m.desc}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+              <div class="mundo-stars" aria-label="${s} de 3 estrellas">${starsHtml}</div>
+              <button type="button" class="btn btn-primary btn-sm" data-mundo-id="${m.id}">${s > 0 ? "Rejugar" : "Explorar"}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      esc.innerHTML = `
+        <div class="panel">
+          ${renderGameHud("Desafío Campaña (5 Mundos)")}
+          <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <span><strong>Progreso de Campaña:</strong> Llevas <strong class="mono">${totalEst} / 15 ★</strong> conseguidas entre los 5 mundos.</span>
+            <span class="muted" style="font-size:0.84rem;">5/5 = ★★★ · 4/5 = ★★ · 3/5 = ★</span>
+          </div>
+          <div class="campana-grid">${mundosHtml}</div>
+        </div>
+      `;
+
+      esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+      esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("campana", false));
+      esc.querySelectorAll("[data-mundo-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = MUNDOS_CAMPANA.find((x) => x.id === btn.dataset.mundoId);
+          if (m) iniciarMundoCampana(m);
+        });
+      });
+      return;
+    }
+
+    if (campState.vista === "fin") {
+      const m = campState.mundo;
+      const ac = campState.aciertos;
+      const estrellas = ac === 5 ? 3 : ac === 4 ? 2 : ac >= 3 ? 1 : 0;
+      const starsHtml = [1, 2, 3]
+        .map((n) => `<span class="${n <= estrellas ? "star-on" : "star-off"}">★</span>`)
+        .join("");
+
+      esc.innerHTML = `
+        <div class="panel" style="text-align:center;padding:2rem 1.25rem;">
+          ${renderGameHud(m.nombre)}
+          <div class="mundo-stars" style="font-size:2.3rem;margin:0.75rem 0;">${starsHtml}</div>
+          <h2>${estrellas === 3 ? "🏆 ¡Mundo dominado!" : estrellas >= 1 ? "🏅 ¡Mundo superado!" : "Sigue practicando este mundo"}</h2>
+          <p class="target-number">${ac} / 5 aciertos</p>
+          <p class="muted">Sumaste <strong>+${campState.puntosMundo} pts</strong> en este recorrido.</p>
+          <div class="header-actions" style="justify-content:center;margin-top:1.15rem;">
+            <button type="button" class="btn btn-primary" id="btn-camp-rejugar">Repetir ${m.nombre}</button>
+            <button type="button" class="btn btn-secondary" id="btn-camp-mapa">Volver al mapa de mundos</button>
+          </div>
+        </div>
+      `;
+      esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+      esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("campana", false));
+      esc.querySelector("#btn-camp-rejugar").addEventListener("click", () => iniciarMundoCampana(m));
+      esc.querySelector("#btn-camp-mapa").addEventListener("click", () => {
+        campState.vista = "mapa";
+        renderCampana();
+      });
+      return;
+    }
+
+    const q = campState.preguntas[campState.idx];
+    const resuelto = campState.elegido !== null;
+    const pct = Math.round((campState.idx / campState.preguntas.length) * 100);
+
+    const optsHtml = q.opciones
+      .map((op, i) => {
+        let cls = "";
+        if (resuelto) {
+          if (i === q.correcta) cls = "correct";
+          else if (i === campState.elegido) cls = "wrong";
+        }
+        return `<button type="button" class="quiz-opt-btn mono ${cls}" data-camp-op="${i}" ${resuelto ? "disabled" : ""}>${op}</button>`;
+      })
+      .join("");
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud(campState.mundo.nombre)}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;margin-bottom:0.4rem;">
+          <span>Reto <strong>${campState.idx + 1} de ${campState.preguntas.length}</strong></span>
+          <span>Aciertos: <strong>${campState.aciertos}</strong></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+        <div class="target-banner" style="margin-top:0.85rem;">
+          <div class="conversion-route">
+            ${q.origen ? `
+              <span class="base-pill base-${q.origen.clave}"><span class="pill-role">DE:</span> ${q.origen.label}</span>
+              <span class="conversion-arrow" aria-hidden="true">➜</span>
+              <span class="base-pill base-${q.destino.clave} destino"><span class="pill-role">PASAR A:</span> ${q.destino.label}</span>
+            ` : `
+              <span class="base-pill base-${q.destino.clave} destino"><span class="pill-role">SISTEMA:</span> ${q.destino.label}</span>
+            `}
+          </div>
+          <h3 style="margin:0.5rem 0 0;">${q.enunciado}</h3>
+        </div>
+
+        <div class="quiz-options">${optsHtml}</div>
+        <div id="camp-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("campana", false));
+
+    if (!resuelto) {
+      esc.querySelectorAll("[data-camp-op]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          campState.elegido = Number(btn.dataset.campOp);
+          if (campState.elegido === q.correcta) {
+            campState.aciertos++;
+            racha++;
+            const ganados = 20 + racha * 5;
+            campState.puntosMundo += ganados;
+            puntosSesion += ganados;
+            SN.sumarPuntos(ganados, "campana", puntosSesion);
+          } else {
+            racha = 0;
+          }
+          renderCampana();
+        });
+      });
+    } else {
+      const ok = campState.elegido === q.correcta;
+      const fb = esc.querySelector("#camp-feedback");
+      fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+      fb.innerHTML = `
+        <strong>${ok ? "¡Correcto!" : "Revisemos:"}</strong>
+        <p style="margin:0.4rem 0 0.8rem;">${q.explicacion}</p>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-camp-sig">${campState.idx + 1 < campState.preguntas.length ? "Siguiente reto →" : "Ver resultado del mundo ★"}</button>
+      `;
+      fb.querySelector("#btn-camp-sig").addEventListener("click", () => {
+        if (campState.idx + 1 < campState.preguntas.length) {
+          campState.idx++;
+          campState.elegido = null;
+          renderCampana();
+        } else {
+          const ac = campState.aciertos;
+          const estrellas = ac === 5 ? 3 : ac === 4 ? 2 : ac >= 3 ? 1 : 0;
+          if (!SN.estado.campanaEstrellas) SN.estado.campanaEstrellas = {};
+          if (estrellas > (SN.estado.campanaEstrellas[campState.mundo.id] || 0)) {
+            SN.estado.campanaEstrellas[campState.mundo.id] = estrellas;
+            SN.guardarEstado();
+          }
+          campState.vista = "fin";
+          renderCampana();
+        }
+      });
+    }
+  }
+
+  /* ========================================================================
+     JUEGO 8: SUMADOR DE BITS (Aritmética Binaria con Acarreo / Carry)
+     ======================================================================== */
+  let sumadorState = {};
+
+  function iniciarSumador() {
+    iniciarTimerArcade(() => mostrarFinArcade("Sumador de Bits"));
+    nuevaRondaSumador();
+  }
+
+  function nuevaRondaSumador() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    const bits = nivel === "avanzado" ? 6 : nivel === "intermedio" ? 5 : 4;
+    const maxVal = Math.pow(2, bits) - 1;
+    const a = SN.aleatorioEntre(2, maxVal);
+    const b = SN.aleatorioEntre(2, maxVal);
+
+    sumadorState = {
+      bits,
+      a,
+      b,
+      sumaReal: a + b,
+      carryUsuario: Array(bits + 1).fill(0),
+      resUsuario: Array(bits + 1).fill(0),
+      resuelto: false,
+      mostrarPista: false
+    };
+    renderSumador();
+  }
+
+  function renderSumador() {
+    const esc = document.getElementById("juego-escenario");
+    const st = sumadorState;
+    const totalCols = st.bits + 1;
+    const aPad = " " + SN.aBinario(st.a, st.bits);
+    const bPad = " " + SN.aBinario(st.b, st.bits);
+    const sumaRealBin = SN.aBinario(st.sumaReal, totalCols);
+    const mostrarDec = SN.estado.ayudas !== "experto";
+
+    const carryBtns = st.carryUsuario
+      .map((val, i) => {
+        const esLsb = i === totalCols - 1;
+        if (esLsb) return `<span class="adder-spacer" aria-hidden="true"></span>`;
+        return `<button type="button" class="adder-carry-btn ${val === 1 ? "on" : ""}" data-carry-idx="${i}" title="Anotar acarreo (carry)" ${st.resuelto ? "disabled" : ""}>${val}</button>`;
+      })
+      .join("");
+
+    const filaA = aPad.split("").map((ch, i) => i === 0 ? `<span class="adder-spacer"></span>` : `<span class="adder-bit">${ch}</span>`).join("");
+    const filaB = bPad.split("").map((ch, i) => i === 0 ? `<span class="adder-spacer"></span>` : `<span class="adder-bit">${ch}</span>`).join("");
+
+    const resBtns = st.resUsuario
+      .map((val, i) => {
+        const esCarryFinal = i === 0;
+        let cls = val === 1 ? "on" : "";
+        if (st.resuelto) {
+          cls += Number(sumaRealBin[i]) === val ? " ok" : " err";
+        }
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem;">
+            <button type="button" class="adder-res-btn ${cls}" data-res-idx="${i}" ${st.resuelto ? "disabled" : ""}>${val}</button>
+            ${esCarryFinal ? `<span class="muted" style="font-size:0.65rem;font-weight:700;">Carry</span>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    const valorUsuario = parseInt(st.resUsuario.join(""), 2);
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Sumador de Bits")}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span><strong>Reglas de suma binaria (derecha → izquierda):</strong> <code>0+0=0</code> · <code>0+1=1</code> · <code>1+1=0</code> (llevas 1) · <code>1+1+1=1</code> (llevas 1).</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="adder-wrap">
+          <div class="adder-grid" style="--adder-cols:${totalCols};">
+            <div class="adder-row">
+              <span class="adder-label muted">Carry ↑</span>
+              ${carryBtns}
+              <span class="adder-dec muted">borrador</span>
+            </div>
+            <div class="adder-row">
+              <span class="adder-label">A</span>
+              ${filaA}
+              <span class="adder-dec mono muted">${mostrarDec ? `${st.a}₁₀` : ""}</span>
+            </div>
+            <div class="adder-row">
+              <span class="adder-label">+ B</span>
+              ${filaB}
+              <span class="adder-dec mono muted">${mostrarDec ? `${st.b}₁₀` : ""}</span>
+            </div>
+            <div class="adder-divider"></div>
+            <div class="adder-row">
+              <span class="adder-label" style="color:var(--primary);">Suma</span>
+              ${resBtns}
+              <span class="adder-dec mono" style="color:var(--primary);font-weight:700;">${mostrarDec ? `${valorUsuario}₁₀` : ""}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-sum">Verificar suma</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button class="btn btn-secondary btn-sm" id="btn-pista-sum">Ver pista</button>` : ""}
+        </div>
+
+        ${st.mostrarPista && !st.resuelto ? `
+          <div class="feedback-box info">
+            <strong>Pista:</strong> En la columna de más a la derecha (LSB), sumas <code>${SN.aBinario(st.a, st.bits)[st.bits - 1]} + ${SN.aBinario(st.b, st.bits)[st.bits - 1]}</code>. Resultado del LSB: <strong>${sumaRealBin[totalCols - 1]}</strong>${(st.a & 1) + (st.b & 1) >= 2 ? " y llevas <strong>1</strong> a la columna siguiente." : "."}
+          </div>
+        ` : ""}
+
+        <div id="sum-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("sumador", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("binario"));
+
+    esc.querySelectorAll("[data-carry-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.carryIdx);
+        st.carryUsuario[i] = st.carryUsuario[i] === 1 ? 0 : 1;
+        renderSumador();
+      });
+    });
+
+    esc.querySelectorAll("[data-res-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.resIdx);
+        st.resUsuario[i] = st.resUsuario[i] === 1 ? 0 : 1;
+        renderSumador();
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-sum");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        st.mostrarPista = true;
+        renderSumador();
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-sum");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        st.resuelto = true;
+        const ok = st.resUsuario.join("") === sumaRealBin;
+        if (ok) {
+          racha++;
+          const ganados = 25 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "sumador", puntosSesion);
+        } else {
+          racha = 0;
+        }
+        renderSumador();
+
+        const fb = document.getElementById("sum-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? "¡Suma binaria exacta!" : "Revisa los acarreos:"}</strong>
+          <p style="margin:0.4rem 0;"><code>${SN.aBinario(st.a, st.bits)}₂</code> (${st.a}₁₀) + <code>${SN.aBinario(st.b, st.bits)}₂</code> (${st.b}₁₀) = <strong class="mono">${sumaRealBin}₂</strong> (${st.sumaReal}₁₀).</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-sum">Siguiente suma →</button>
+        `;
+        fb.querySelector("#btn-sig-sum").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaSumador();
+        });
+      });
+    }
+  }
+
+  /* ========================================================================
+     JUEGO 9: DESCIFRADOR ASCII / HEX (Mensajes Secretos en Bytes)
+     ======================================================================== */
+  const PALABRAS_ASCII = {
+    3: ["BIT", "HEX", "CPU", "RAM", "ROM", "LED", "BUS", "BIN", "RED", "SOL"],
+    4: ["BYTE", "DATA", "CODE", "CHIP", "WIFI", "PORT", "GATE", "JAVA", "HTML", "NODE"],
+    5: ["LOGIC", "OCTAL", "PIXEL", "SHIFT", "ASCII", "CLOCK", "STACK", "CACHE", "LINUX", "BYTES"]
+  };
+
+  let asciiState = {};
+
+  function iniciarAscii() {
+    iniciarTimerArcade(() => mostrarFinArcade("Descifrador ASCII / Hex"));
+    nuevaRondaAscii();
+  }
+
+  function nuevaRondaAscii() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    const largo = nivel === "avanzado" ? 5 : nivel === "intermedio" ? 4 : 3;
+    const pool = PALABRAS_ASCII[largo];
+    const palabra = pool[SN.aleatorioEntre(0, pool.length - 1)];
+    const formato = nivel === "inicial" ? "hex" : (Math.random() < 0.5 ? "hex" : "binario");
+
+    asciiState = {
+      palabra,
+      formato,
+      letrasUsuario: Array(palabra.length).fill(""),
+      tablaAbierta: SN.estado.ayudas === "completo",
+      resuelto: false
+    };
+    renderAscii();
+  }
+
+  function renderAscii() {
+    const esc = document.getElementById("juego-escenario");
+    const st = asciiState;
+    const chars = st.palabra.split("");
+
+    const bytesHtml = chars
+      .map((ch, idx) => {
+        const code = ch.charCodeAt(0);
+        const codTxt = st.formato === "hex"
+          ? `0x${code.toString(16).toUpperCase()}`
+          : `${SN.aBinario(code, 8).slice(0, 4)} ${SN.aBinario(code, 8).slice(4)}`;
+        const valUsr = st.letrasUsuario[idx] || "";
+        let cls = "";
+        if (st.resuelto) cls = valUsr === ch ? "ok" : "err";
+
+        return `
+          <div class="ascii-byte-card ${cls}">
+            <span class="muted" style="font-size:0.72rem;font-weight:700;">Byte #${idx + 1}</span>
+            <span class="mono" style="font-weight:800;font-size:${st.formato === "hex" ? "1.15rem" : "0.9rem"};color:var(--primary);">${codTxt}</span>
+            <input type="text" maxlength="1" class="ascii-letter-input mono" data-ascii-idx="${idx}" value="${valUsr}" aria-label="Letra para byte ${idx + 1}" ${st.resuelto ? "disabled" : ""} />
+            ${st.resuelto ? `<span class="mono" style="font-size:0.78rem;color:${valUsr === ch ? "var(--success)" : "var(--danger)"};">${ch} (${code})</span>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    let tablaHtml = "";
+    if (st.tablaAbierta) {
+      const celdas = [];
+      for (let c = 65; c <= 90; c++) {
+        const letra = String.fromCharCode(c);
+        const sub = st.formato === "hex"
+          ? `0x${c.toString(16).toUpperCase()}`
+          : `${SN.aBinario(c, 8).slice(0, 4)} ${SN.aBinario(c, 8).slice(4)}`;
+        celdas.push(`<div class="ascii-ref-item mono"><strong>${letra}</strong><span>${sub}</span></div>`);
+      }
+      tablaHtml = `<div class="ascii-ref-grid">${celdas.join("")}</div>`;
+    }
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Descifrador ASCII / Hex")}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span><strong>Estándar ASCII:</strong> Cada carácter equivale a 1 byte (${st.formato === "hex" ? "2 dígitos Hex" : "8 bits"}). <code>A = 65₁₀ (0x41)</code> hasta <code>Z = 90₁₀ (0x5A)</code>.</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="conversion-route" style="margin:0.6rem 0 0.9rem;">
+          <span class="base-pill base-${st.formato === "hex" ? "hex" : "binario"}"><span class="pill-role">BYTES EN:</span> ${st.formato === "hex" ? "Hexadecimal (ASCII)" : "Binario (8 bits ASCII)"}</span>
+          <span class="conversion-arrow" aria-hidden="true">➜</span>
+          <span class="base-pill base-decimal destino"><span class="pill-role">MENSAJE:</span> Texto A–Z (${st.palabra.length} letras)</span>
+        </div>
+
+        <div class="ascii-bytes-row">${bytesHtml}</div>
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-ascii">Verificar mensaje</button>` : ""}
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-tabla-ascii">${st.tablaAbierta ? "🙈 Ocultar tabla ASCII" : "📖 Ver tabla ASCII (A–Z)"}</button>
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button class="btn btn-secondary btn-sm" id="btn-pista-ascii">Ver pista</button>` : ""}
+        </div>
+
+        ${tablaHtml}
+        <div id="ascii-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("ascii", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("hex"));
+
+    esc.querySelector("#btn-toggle-tabla-ascii").addEventListener("click", () => {
+      st.tablaAbierta = !st.tablaAbierta;
+      renderAscii();
+    });
+
+    const inputs = Array.from(esc.querySelectorAll("[data-ascii-idx]"));
+    inputs.forEach((inp, pos) => {
+      inp.addEventListener("input", () => {
+        const clean = inp.value.toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
+        inp.value = clean;
+        st.letrasUsuario[pos] = clean;
+        if (clean && pos + 1 < inputs.length) {
+          inputs[pos + 1].focus();
+        }
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !inp.value && pos > 0) {
+          inputs[pos - 1].focus();
+        } else if (e.key === "Enter" && !st.resuelto) {
+          const btnV = esc.querySelector("#btn-verificar-ascii");
+          if (btnV) btnV.click();
+        }
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-ascii");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        const faltaIdx = chars.findIndex((c, i) => st.letrasUsuario[i] !== c);
+        if (faltaIdx !== -1) {
+          st.letrasUsuario[faltaIdx] = chars[faltaIdx];
+          renderAscii();
+        }
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-ascii");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        st.resuelto = true;
+        const armada = st.letrasUsuario.join("");
+        const ok = armada === st.palabra;
+        if (ok) {
+          racha++;
+          const ganados = 25 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "ascii", puntosSesion);
+        } else {
+          racha = 0;
+        }
+        renderAscii();
+
+        const desglose = chars.map((ch) => {
+          const c = ch.charCodeAt(0);
+          return `<strong>${ch}</strong> = ${c}₁₀ = <code>0x${c.toString(16).toUpperCase()}</code> = <code>${SN.aBinario(c, 8)}₂</code>`;
+        }).join(" · ");
+
+        const fb = document.getElementById("ascii-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? `¡Mensaje "${st.palabra}" descifrado!` : `La palabra secreta era "${st.palabra}":`}</strong>
+          <p style="margin:0.4rem 0;font-size:0.86rem;">${desglose}</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-ascii">Siguiente mensaje →</button>
+        `;
+        fb.querySelector("#btn-sig-ascii").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaAscii();
+        });
+      });
+    }
+  }
+
   function inicializarEventosJuegos() {
     // Selector de modo de juego
     document.querySelectorAll("[data-modo]").forEach((btn) => {
@@ -1776,6 +2541,9 @@
       else if (juegoActivo === "empaquetador") renderEmpaquetador();
       else if (juegoActivo === "matriz") renderMatriz();
       else if (juegoActivo === "colorhex") renderColorHex();
+      else if (juegoActivo === "campana") renderCampana();
+      else if (juegoActivo === "sumador") renderSumador();
+      else if (juegoActivo === "ascii") renderAscii();
     }
   };
 })();

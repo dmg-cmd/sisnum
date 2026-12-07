@@ -2,6 +2,12 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.0` — Colección Completa de 9 Minijuegos (Campaña, Sumador de Bits y Descifrador ASCII)
+- Implementado **7. Desafío Campaña** ([juegos.js](../js/juegos.js), [core.js](../js/core.js)): mapa de 5 mundos temáticos (Binario/Decimal, Octal, Hexadecimal, BCD 8421 y Gran Desafío Mixto) con 5 retos cada uno, sistema de medallas y progreso persistente hasta `15 ★`.
+- Implementado **8. Sumador de Bits** ([juegos.js](../js/juegos.js)): suma binaria alineada columna por columna (`4` a `6` bits según nivel) con fila interactiva de acarreo (`Carry`) como borrador y bit extra de carry final en el resultado.
+- Implementado **9. Descifrador ASCII / Hex** ([juegos.js](../js/juegos.js)): traducción de palabras secretas codificadas en bytes Hexadecimales o Binarios de 8 bits con salto automático de casilla y tabla de referencia ASCII (`A–Z`) desplegable.
+- Añadidos sus tutoriales interactivos de 3 pasos, tarjetas en [index.html](../index.html), estilos responsivos/Pizarrón en [css/styles.css](../css/styles.css), actualización a **`0.2.0`** en [README.md](../README.md) y recompilación de [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.9` — Color Hex por aproximación con escala grupal en Aula LAN y práctica libre
 - Añadida la modalidad grupal **"🎨 Color Hex por Aproximación (Escala)"** en **Aula LAN** ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs), [aula.js](../js/aula.js)): el docente proyecta un color objetivo en el pizarrón (`#??????`), los alumnos ajustan Rojo, Verde y Azul (`#RRGGBB`) desde el celular y, al revelar, se genera automáticamente una **escala ordenada por cercanía (`0%–100%`)** con puntaje proporcional y bono de podio (`🥇 +50 · 🥈 +30 · 🥉 +15`).
 - Añadido el submodo **"🎯 Práctica de Aproximación (entrena para Aula LAN)"** dentro de *6. Estudio de Color Hex* ([juegos.js](../js/juegos.js)) con sliders RGB en vivo, medición de cercanía y consejos canal por canal para practicar antes de jugar en clase.

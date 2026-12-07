@@ -1888,6 +1888,233 @@ html, body {
 }
 
 /* ==========================================================================
+   Juegos 7, 8 y 9: Campaña, Sumador de Bits y Descifrador ASCII
+   ========================================================================== */
+.campana-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.mundo-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.mundo-stars {
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+}
+
+.star-on {
+  color: var(--warning);
+}
+
+.star-off {
+  color: var(--border);
+}
+
+.adder-wrap {
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  margin: 0.85rem 0;
+}
+
+.adder-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+}
+
+.adder-row {
+  display: grid;
+  grid-template-columns: 68px repeat(var(--adder-cols, 5), 46px) 78px;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.adder-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-align: right;
+  padding-right: 0.4rem;
+}
+
+.adder-dec {
+  font-size: 0.82rem;
+  padding-left: 0.4rem;
+}
+
+.adder-spacer {
+  display: inline-block;
+  width: 46px;
+}
+
+.adder-bit {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.adder-carry-btn {
+  width: 46px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adder-carry-btn.on {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.adder-divider {
+  height: 2px;
+  background: var(--border);
+  margin: 0.15rem 0;
+}
+
+.adder-res-btn {
+  width: 46px;
+  height: 50px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.adder-res-btn.on {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+.adder-res-btn.ok {
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45);
+  border-color: var(--success);
+}
+
+.adder-res-btn.err {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.45);
+  border-color: var(--danger);
+}
+
+.ascii-bytes-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+}
+
+.ascii-byte-card {
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+  min-width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ascii-byte-card.ok {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.ascii-byte-card.err {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.ascii-letter-input {
+  width: 52px;
+  height: 52px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.ascii-letter-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.ascii-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ascii-ref-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  font-size: 0.78rem;
+}
+
+[data-pizarron="true"] .adder-row {
+  grid-template-columns: 82px repeat(var(--adder-cols, 5), 58px) 92px;
+}
+
+[data-pizarron="true"] .adder-bit,
+[data-pizarron="true"] .adder-res-btn,
+[data-pizarron="true"] .adder-carry-btn,
+[data-pizarron="true"] .adder-spacer {
+  width: 58px;
+}
+
+[data-pizarron="true"] .ascii-letter-input {
+  width: 66px;
+  height: 66px;
+  font-size: 1.95rem;
+}
+
+/* ==========================================================================
    Adaptación móvil
    ========================================================================== */
 @media (max-width: 640px) {
@@ -1919,5 +2146,15 @@ html, body {
     min-width: 42px;
     font-size: 0.78rem;
     padding: 0.25rem 0.4rem;
+  }
+  .adder-row {
+    grid-template-columns: 52px repeat(var(--adder-cols, 5), 36px) 58px;
+    gap: 0.25rem;
+  }
+  .adder-bit,
+  .adder-res-btn,
+  .adder-carry-btn,
+  .adder-spacer {
+    width: 36px;
   }
 }
