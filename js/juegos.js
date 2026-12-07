@@ -195,6 +195,26 @@
           demo: `<div class="onboarding-demo mono"><code>0x42 0x49 0x54</code> ⇒ <strong>BIT</strong></div>`
         }
       ]
+    },
+    restador: {
+      titulo: "¿Cómo funciona Restador por Complemento?",
+      pasos: [
+        {
+          subtitulo: "1. Convierte el sustraendo B a C1 o C2",
+          texto: "En el <strong>Paso 1</strong> transforma <code>B</code> según el método indicado: en <strong>Complemento a 1</strong> invierte todos los bits (<code>0 ↔ 1</code>); en <strong>Complemento a 2</strong> invierte y suma <code>1</code>.",
+          demo: `<div class="onboarding-demo mono"><code>0110</code> → C1: <code>1001</code> · C2: <code>1010</code></div>`
+        },
+        {
+          subtitulo: "2. Suma A + complemento con acarreos",
+          texto: "En el <strong>Paso 2</strong> suma de derecha a izquierda anotando tus acarreos en la fila borrador <code>Carry ↑</code> y arma el resultado junto con el bit extra de <strong>Carry final</strong>.",
+          demo: `<div class="onboarding-demo mono"><code>1011 + 1010 = <strong>1</strong> 0101₂</code></div>`
+        },
+        {
+          subtitulo: "3. Interpreta el Carry final",
+          texto: "Si <strong>Carry = 1</strong> el resultado es <strong>positivo (+)</strong>: en C1 suma <code>+1</code> al final (<em>acarreo circular</em>); en C2 solo <strong>descarta el carry</strong>. Si <strong>Carry = 0</strong>, es <strong>negativo (−)</strong>.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Puedes alternar entre <em>Mixto</em>, <em>Solo C1</em> o <em>Solo C2</em> cuando quieras.</div>`
+        }
+      ]
     }
   };
 
@@ -317,7 +337,8 @@
       ["best-colorhex", "colorhex"],
       ["best-campana", "campana"],
       ["best-sumador", "sumador"],
-      ["best-ascii", "ascii"]
+      ["best-ascii", "ascii"],
+      ["best-restador", "restador"]
     ];
     mapa.forEach(([elId, clave]) => {
       const el = document.getElementById(elId);
@@ -377,6 +398,7 @@
     else if (tipo === "campana") iniciarCampana();
     else if (tipo === "sumador") iniciarSumador();
     else if (tipo === "ascii") iniciarAscii();
+    else if (tipo === "restador") iniciarRestador();
 
     if (!SN.estado.tutorialesJuegos || !SN.estado.tutorialesJuegos[tipo]) {
       abrirOnboardingJuego(tipo, true);
@@ -2510,6 +2532,385 @@
     }
   }
 
+  /* ========================================================================
+     JUEGO 10: RESTADOR POR COMPLEMENTO (Complemento a 1 y a 2)
+     ======================================================================== */
+  let restadorState = {};
+  let restadorModoMetodo = "mixto"; // "c1" | "c2" | "mixto"
+
+  function iniciarRestador() {
+    iniciarTimerArcade(() => mostrarFinArcade("Restador por Complemento"));
+    nuevaRondaRestador();
+  }
+
+  function nuevaRondaRestador() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    const bits = nivel === "avanzado" ? 5 : 4;
+    const maxVal = Math.pow(2, bits) - 1;
+    const metodoRonda = restadorModoMetodo === "mixto"
+      ? (ronda % 2 === 1 ? "c2" : "c1")
+      : restadorModoMetodo;
+
+    let a;
+    let b;
+    if (nivel === "inicial") {
+      b = SN.aleatorioEntre(1, Math.floor(maxVal / 2));
+      a = SN.aleatorioEntre(b + 1, maxVal);
+    } else if (Math.random() < 0.55) {
+      b = SN.aleatorioEntre(1, maxVal - 1);
+      a = SN.aleatorioEntre(b + 1, maxVal);
+    } else {
+      a = SN.aleatorioEntre(1, maxVal - 1);
+      b = SN.aleatorioEntre(a + 1, maxVal);
+    }
+
+    const calc = SN.restarPorComplemento(a, b, bits, metodoRonda);
+    restadorState = {
+      bits,
+      metodo: metodoRonda,
+      a,
+      b,
+      calc,
+      fase: 1,
+      compUsuario: Array(bits).fill(0),
+      compError: false,
+      carryUsuario: Array(bits + 1).fill(0),
+      sumaUsuario: Array(bits + 1).fill(0),
+      signoUsuario: null,
+      signoFaltante: false,
+      eacUsuario: Array(bits).fill(0),
+      resuelto: false,
+      mostrarPista: false
+    };
+    renderRestador();
+  }
+
+  function construirFeedbackRestador(st, ok) {
+    const c = st.calc;
+    const labelComp = st.metodo === "c1" ? "C1(B)" : "C2(B)";
+    const signoStr = c.esNegativo ? `−${c.magnitudDec}` : `+${c.magnitudDec}`;
+
+    let detalleCarry = "";
+    if (st.metodo === "c1") {
+      if (c.usaAcarreoCircular) {
+        detalleCarry = `Como <strong>Carry final = 1</strong>, se aplica acarreo circular: <code>${c.sumaBajosBin} + ${SN.aBinario(1, st.bits)} = <strong>${c.resultadoFinalBin}₂</strong></code> ⇒ <strong>${signoStr}₁₀</strong>.`;
+      } else {
+        detalleCarry = `Como <strong>Carry final = 0</strong>, el resultado está en C1 negativo (<code>${c.resultadoFinalBin}</code>). Al invertir sus bits obtenemos <code><strong>${c.magnitudBin}₂</strong></code> ⇒ <strong>${signoStr}₁₀</strong>.`;
+      }
+    } else if (!c.esNegativo) {
+      detalleCarry = `Como <strong>Carry final = 1</strong>, el carry se descarta y queda directamente <code><strong>${c.resultadoFinalBin}₂</strong></code> ⇒ <strong>${signoStr}₁₀</strong>.`;
+    } else {
+      detalleCarry = `Como <strong>Carry final = 0</strong>, el resultado está en C2 negativo (<code>${c.resultadoFinalBin}</code>). Aplicando C2 recuperamos la magnitud <code><strong>${c.magnitudBin}₂</strong></code> ⇒ <strong>${signoStr}₁₀</strong>.`;
+    }
+
+    return `
+      <strong>${ok ? "¡Resta binaria exacta por complemento!" : "Revisemos el procedimiento completo:"}</strong>
+      <p style="margin:0.4rem 0;">
+        1) ${labelComp} de <code>${c.binB}₂</code> = <code>${c.sustraendoComp}₂</code>.<br/>
+        2) Suma: <code>${c.binA} + ${c.sustraendoComp} = <strong>${c.carryFinal}</strong> ${c.sumaBajosBin}</code>.<br/>
+        3) ${detalleCarry}<br/>
+        <span class="muted">Comprobación decimal: ${c.a} − ${c.b} = <strong>${c.diferenciaDecimal}</strong>.</span>
+      </p>
+      <button class="btn btn-primary btn-sm" id="btn-sig-restador">Siguiente resta →</button>
+    `;
+  }
+
+  function renderRestador() {
+    const esc = document.getElementById("juego-escenario");
+    const st = restadorState;
+    const calc = st.calc;
+    const esC1 = st.metodo === "c1";
+    const labelComp = esC1 ? "C1(B)" : "C2(B)";
+    const totalCols = st.bits + 1;
+    const mostrarDec = SN.estado.ayudas !== "experto";
+
+    const compBtnsHtml = st.compUsuario
+      .map((val, i) => {
+        let cls = val === 1 ? "on" : "";
+        if (st.fase === 2) {
+          cls += " ok";
+        } else if (st.compError && Number(calc.sustraendoComp[i]) !== val) {
+          cls += " err";
+        }
+        return `<button type="button" class="adder-res-btn ${cls}" data-comp-idx="${i}" ${st.fase === 2 || st.resuelto ? "disabled" : ""}>${val}</button>`;
+      })
+      .join("");
+
+    const mostrarEac = esC1 && st.fase === 2 && (st.signoUsuario === "pos" || st.sumaUsuario[0] === 1 || (st.resuelto && calc.usaAcarreoCircular));
+
+    let fase2Html = "";
+    if (st.fase === 2) {
+      const carryBtns = st.carryUsuario
+        .map((val, i) => {
+          if (i === totalCols - 1) return `<span class="adder-spacer" aria-hidden="true"></span>`;
+          return `<button type="button" class="adder-carry-btn ${val === 1 ? "on" : ""}" data-rcarry-idx="${i}" title="Anotar acarreo (carry)" ${st.resuelto ? "disabled" : ""}>${val}</button>`;
+        })
+        .join("");
+
+      const filaA = `<span class="adder-spacer"></span>` + calc.binA.split("").map((ch) => `<span class="adder-bit">${ch}</span>`).join("");
+      const filaComp = `<span class="adder-spacer"></span>` + calc.sustraendoComp.split("").map((ch) => `<span class="adder-bit">${ch}</span>`).join("");
+
+      const sumaBtns = st.sumaUsuario
+        .map((val, i) => {
+          const esCarryFinal = i === 0;
+          let cls = val === 1 ? "on" : "";
+          if (st.resuelto) {
+            cls += Number(calc.sumaCompletaBin[i]) === val ? " ok" : " err";
+          }
+          return `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem;">
+              <button type="button" class="adder-res-btn ${cls}" data-rsum-idx="${i}" ${st.resuelto ? "disabled" : ""}>${val}</button>
+              ${esCarryFinal ? `<span class="muted" style="font-size:0.65rem;font-weight:700;">Carry</span>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+      const eacBtns = st.eacUsuario
+        .map((val, i) => {
+          let cls = val === 1 ? "on" : "";
+          if (st.resuelto && calc.usaAcarreoCircular) {
+            cls += Number(calc.resultadoFinalBin[i]) === val ? " ok" : " err";
+          }
+          return `<button type="button" class="adder-res-btn ${cls}" data-reac-idx="${i}" ${st.resuelto ? "disabled" : ""}>${val}</button>`;
+        })
+        .join("");
+
+      fase2Html = `
+        <div class="restador-phase-box">
+          <div class="comp-step-badge">Paso 2 · Suma A + ${labelComp} e interpreta el Carry final</div>
+
+          <div class="adder-wrap">
+            <div class="adder-grid" style="--adder-cols:${totalCols};">
+              <div class="adder-row">
+                <span class="adder-label muted">Carry ↑</span>
+                ${carryBtns}
+                <span class="adder-dec muted">borrador</span>
+              </div>
+              <div class="adder-row">
+                <span class="adder-label">A</span>
+                ${filaA}
+                <span class="adder-dec mono muted">${mostrarDec ? `${st.a}₁₀` : ""}</span>
+              </div>
+              <div class="adder-row">
+                <span class="adder-label">+ ${labelComp}</span>
+                ${filaComp}
+                <span class="adder-dec mono muted">comp.</span>
+              </div>
+              <div class="adder-divider"></div>
+              <div class="adder-row">
+                <span class="adder-label" style="color:var(--primary);">Suma</span>
+                ${sumaBtns}
+                <span class="adder-dec muted" style="font-size:0.75rem;">Carry + ${st.bits} bits</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:0.85rem;">
+            <p class="answer-zone-label" style="margin:0 0 0.45rem;">Interpretación del Carry final:</p>
+            <div class="restador-sign-grid">
+              <button type="button" class="restador-sign-btn ${st.signoUsuario === "pos" ? "selected" : ""} ${st.resuelto && !calc.esNegativo ? "ok" : ""}" data-rsigno="pos" ${st.resuelto ? "disabled" : ""}>
+                <strong>Carry = 1 → Positivo (+)</strong>
+                <span>${esC1 ? "Sumar +1 al final (acarreo circular)" : "Descartar carry; resultado directo"}</span>
+              </button>
+              <button type="button" class="restador-sign-btn ${st.signoUsuario === "neg" ? "selected" : ""} ${st.resuelto && calc.esNegativo ? "ok" : ""}" data-rsigno="neg" ${st.resuelto ? "disabled" : ""}>
+                <strong>Carry = 0 → Negativo (−)</strong>
+                <span>${esC1 ? "Resultado en C1 negativo" : "Resultado en C2 negativo"}</span>
+              </button>
+            </div>
+          </div>
+
+          ${mostrarEac ? `
+            <div class="restador-eac-box">
+              <p style="margin:0 0 0.45rem;font-size:0.88rem;">
+                <strong>Acarreo circular (C1):</strong> suma <code>+1</code> a los ${st.bits} bits inferiores de la suma (<code>${st.sumaUsuario.slice(1).join("")} + 1</code>):
+              </p>
+              <div class="restador-bits-row">${eacBtns}</div>
+            </div>
+          ` : ""}
+
+          ${st.signoFaltante && !st.resuelto ? `<div class="feedback-box error" style="margin-top:0.75rem;">Selecciona si el resultado es <strong>Positivo (Carry = 1)</strong> o <strong>Negativo (Carry = 0)</strong> antes de verificar.</div>` : ""}
+        </div>
+      `;
+    }
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Restador por Complemento")}
+
+        <div class="restador-method-bar">
+          <div class="modo-selector" role="group" aria-label="Método de resta">
+            <button type="button" class="chip ${restadorModoMetodo === "mixto" ? "active" : ""}" data-rmetodo="mixto">Mixto (C1 y C2)</button>
+            <button type="button" class="chip ${restadorModoMetodo === "c1" ? "active" : ""}" data-rmetodo="c1">Solo Complemento a 1</button>
+            <button type="button" class="chip ${restadorModoMetodo === "c2" ? "active" : ""}" data-rmetodo="c2">Solo Complemento a 2</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-capsula">Ver teoría C1 / C2</button>
+        </div>
+
+        <div class="conversion-route" style="margin:0.75rem 0 0.5rem;">
+          <span class="base-pill ${esC1 ? "base-octal" : "base-binario"} destino">
+            <span class="pill-role">MÉTODO ACTIVO:</span> ${esC1 ? "COMPLEMENTO A 1 (C1)" : "COMPLEMENTO A 2 (C2)"}
+          </span>
+        </div>
+
+        <div style="text-align:center;margin:0.4rem 0 0.9rem;">
+          <div class="target-number" style="font-size:clamp(1.5rem,4vw,2.2rem);">
+            ${calc.binA}₂ − ${calc.binB}₂
+          </div>
+          ${mostrarDec ? `<span class="muted mono" style="font-size:0.9rem;">(${st.a}₁₀ − ${st.b}₁₀ en ${st.bits} bits)</span>` : ""}
+        </div>
+
+        <div class="restador-phase-box ${st.fase === 2 ? "done" : ""}">
+          <div class="comp-step-badge">Paso 1 · Calcula ${labelComp} del sustraendo B = ${calc.binB}₂</div>
+          <p class="muted" style="margin:0.2rem 0 0.55rem;font-size:0.86rem;">
+            ${esC1
+              ? "Invierte cada bit de B (0 ↔ 1)."
+              : "Invierte cada bit de B y suma 1 (o usa el atajo del primer '1' desde la derecha)."}
+          </p>
+          ${!esC1 && SN.estado.ayudas === "completo" && st.fase === 1 ? `
+            <p class="muted mono" style="margin:0 0 0.5rem;font-size:0.82rem;">Ayuda: C1(${calc.binB}) = <strong>${calc.c1B}</strong> → ahora súmale +1.</p>
+          ` : ""}
+          <div class="restador-bits-row">${compBtnsHtml}</div>
+          ${st.compError && st.fase === 1 ? `
+            <div class="feedback-box error" style="margin-top:0.75rem;">
+              Todavía no coincide con <strong>${labelComp}</strong>. ${esC1 ? "Recuerda invertir todos los bits de " + calc.binB + "." : "Calcula C1(" + calc.binB + ") = " + calc.c1B + " y súmale 1."}
+            </div>
+          ` : ""}
+        </div>
+
+        ${fase2Html}
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${st.fase === 1 ? `<button type="button" class="btn btn-primary" id="btn-confirmar-comp">Confirmar complemento →</button>` : ""}
+          ${st.fase === 2 && !st.resuelto ? `<button type="button" class="btn btn-primary" id="btn-verificar-restador">Verificar resta</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-pista-restador">Ver pista</button>` : ""}
+        </div>
+
+        ${st.mostrarPista && !st.resuelto ? `
+          <div class="feedback-box info" style="margin-top:0.75rem;">
+            ${st.fase === 1
+              ? `<strong>Pista Paso 1:</strong> ${esC1 ? `Invierte cada dígito de <code>${calc.binB}</code>: el bit más a la izquierda pasa de <code>${calc.binB[0]}</code> a <code>${calc.c1B[0]}</code>.` : `<code>C1(${calc.binB}) = ${calc.c1B}</code>; al sumarle <code>1</code> cambia desde el último <code>0</code> a la derecha.`}`
+              : `<strong>Pista Paso 2:</strong> En el LSB (derecha), sumas <code>${calc.binA[st.bits - 1]} + ${calc.sustraendoComp[st.bits - 1]}</code> = <strong>${calc.sumaBajosBin[st.bits - 1]}</strong>${Number(calc.binA[st.bits - 1]) + Number(calc.sustraendoComp[st.bits - 1]) >= 2 ? " y llevas <strong>1</strong>." : "."} El Carry final será <strong>${calc.carryFinal}</strong>.`
+            }
+          </div>
+        ` : ""}
+
+        <div id="restador-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("restador", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("complementos"));
+
+    esc.querySelectorAll("[data-rmetodo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (restadorModoMetodo === btn.dataset.rmetodo) return;
+        restadorModoMetodo = btn.dataset.rmetodo;
+        nuevaRondaRestador();
+      });
+    });
+
+    esc.querySelectorAll("[data-comp-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.compIdx);
+        st.compUsuario[i] = st.compUsuario[i] === 1 ? 0 : 1;
+        st.compError = false;
+        renderRestador();
+      });
+    });
+
+    esc.querySelectorAll("[data-rcarry-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.rcarryIdx);
+        st.carryUsuario[i] = st.carryUsuario[i] === 1 ? 0 : 1;
+        renderRestador();
+      });
+    });
+
+    esc.querySelectorAll("[data-rsum-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.rsumIdx);
+        st.sumaUsuario[i] = st.sumaUsuario[i] === 1 ? 0 : 1;
+        renderRestador();
+      });
+    });
+
+    esc.querySelectorAll("[data-rsigno]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        st.signoUsuario = btn.dataset.rsigno;
+        st.signoFaltante = false;
+        renderRestador();
+      });
+    });
+
+    esc.querySelectorAll("[data-reac-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.reacIdx);
+        st.eacUsuario[i] = st.eacUsuario[i] === 1 ? 0 : 1;
+        renderRestador();
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-restador");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        st.mostrarPista = true;
+        renderRestador();
+      });
+    }
+
+    const btnConfirmComp = esc.querySelector("#btn-confirmar-comp");
+    if (btnConfirmComp) {
+      btnConfirmComp.addEventListener("click", () => {
+        if (st.compUsuario.join("") === calc.sustraendoComp) {
+          st.fase = 2;
+          st.compError = false;
+          st.mostrarPista = false;
+        } else {
+          st.compError = true;
+        }
+        renderRestador();
+      });
+    }
+
+    const btnVerificar = esc.querySelector("#btn-verificar-restador");
+    if (btnVerificar) {
+      btnVerificar.addEventListener("click", () => {
+        if (!st.signoUsuario) {
+          st.signoFaltante = true;
+          renderRestador();
+          return;
+        }
+        st.signoFaltante = false;
+        st.resuelto = true;
+
+        const okSuma = st.sumaUsuario.join("") === calc.sumaCompletaBin;
+        const okSigno = st.signoUsuario === (calc.esNegativo ? "neg" : "pos");
+        const okEac = calc.usaAcarreoCircular ? st.eacUsuario.join("") === calc.resultadoFinalBin : true;
+        const ok = okSuma && okSigno && okEac;
+
+        if (ok) {
+          racha++;
+          const ganados = 30 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "restador", puntosSesion);
+        } else {
+          racha = 0;
+        }
+
+        renderRestador();
+        const fb = document.getElementById("restador-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = construirFeedbackRestador(st, ok);
+        fb.querySelector("#btn-sig-restador").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaRestador();
+        });
+      });
+    }
+  }
+
   function inicializarEventosJuegos() {
     // Selector de modo de juego
     document.querySelectorAll("[data-modo]").forEach((btn) => {
@@ -2534,6 +2935,7 @@
     inicializarEventosJuegos,
     actualizarTarjetasRecords,
     volverAlMenuJuegos,
+    lanzarJuego,
     rerenderSiActivo: () => {
       if (juegoActivo === "cascada") renderCascada();
       else if (juegoActivo === "bcd") renderBCD();
@@ -2544,6 +2946,7 @@
       else if (juegoActivo === "campana") renderCampana();
       else if (juegoActivo === "sumador") renderSumador();
       else if (juegoActivo === "ascii") renderAscii();
+      else if (juegoActivo === "restador") renderRestador();
     }
   };
 })();

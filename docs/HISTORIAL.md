@@ -2,6 +2,13 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.1` — Resta Binaria por Complemento a 1 y a 2 (Guía, Simulador y Juego #10)
+- Implementado motor numérico de complementos en [core.js](../js/core.js): `complementoA1()`, `complementoA2()`, `calcularAcarreosSumaBin()` y `restarPorComplemento()` con manejo exacto de resultados positivos, negativos, acarreo circular en C1, doble cero (`-0`) y resta con sustraendo cero.
+- Añadida explicación teórica completa en [teoria.js](../js/teoria.js): cápsula modal `CAPSULAS.complementos` y nueva sección en la **Mini-Guía** con pasos numerados para Complemento a 1 y a 2, atajo del primer `1` desde la derecha, dos ejemplos resueltos (`11 − 6 = +5` y `5 − 9 = −4`) y tabla comparativa **C1 vs. C2** con acceso directo al simulador y al juego.
+- Integrado el **Simulador paso a paso de Resta Binaria (C1 y C2)** dentro del **Laboratorio** ([laboratorio.js](../js/laboratorio.js)) con controles de minuendo/sustraendo, casos rápidos, grilla de suma alineada con acarreos e interpretación automática del carry final.
+- Implementado el **10. Restador por Complemento** ([juegos.js](../js/juegos.js), [index.html](../index.html), [css/styles.css](../css/styles.css)): desafío guiado en 2 fases (conversión a `C1(B)`/`C2(B)` + suma con borrador de carry, interpretación del carry final y acarreo circular en C1), selector *Mixto / Solo C1 / Solo C2*, onboarding de 3 pasos y soporte para Modo Pizarrón y móviles.
+- Actualizada la versión a **`0.2.1`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.2.0` — Colección Completa de 9 Minijuegos (Campaña, Sumador de Bits y Descifrador ASCII)
 - Implementado **7. Desafío Campaña** ([juegos.js](../js/juegos.js), [core.js](../js/core.js)): mapa de 5 mundos temáticos (Binario/Decimal, Octal, Hexadecimal, BCD 8421 y Gran Desafío Mixto) con 5 retos cada uno, sistema de medallas y progreso persistente hasta `15 ★`.
 - Implementado **8. Sumador de Bits** ([juegos.js](../js/juegos.js)): suma binaria alineada columna por columna (`4` a `6` bits según nivel) con fila interactiva de acarreo (`Carry`) como borrador y bit extra de carry final en el resultado.

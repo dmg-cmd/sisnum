@@ -57,6 +57,23 @@
           <li><strong>Atajos de agrupación:</strong> Convierte rápido los bloques de 3 bits (Octal) o 4 bits (Hex) para comparar con Decimal.</li>
         </ol>
       `
+    },
+    complementos: {
+      titulo: "Resta Binaria por Complemento a 1 y a 2",
+      html: `
+        <p><strong>¿Por qué se resta sumando complementos?</strong> Las computadoras reutilizan el mismo circuito sumador para restar: convierten <code>A − B</code> en una suma <code>A + (−B)</code>.</p>
+        <div class="theory-capsule">
+          <strong>1. Complemento a 1 (C1):</strong> Invierte todos los bits del sustraendo <code>B</code> (<code>0 ↔ 1</code>) y suma <code>A + C1(B)</code>.<br/>
+          • Si <strong>Carry final = 1</strong> (<code>A &gt; B</code>): resultado positivo. Aplica <strong>acarreo circular</strong>: suma ese <code>1</code> al bit de la derecha.<br/>
+          • Si <strong>Carry final = 0</strong> (<code>A &lt; B</code>): resultado negativo en C1. Invierte los bits del resultado y antepón <code>−</code>. <em>(Si <code>A = B</code>, da <code>1111₂</code>, el «doble cero» <code>−0</code>).</em>
+        </div>
+        <div class="theory-capsule">
+          <strong>2. Complemento a 2 (C2):</strong> Es <code>C1(B) + 1</code>. <em>Atajo rápido:</em> copia de derecha a izquierda hasta el primer <code>1</code> inclusive e invierte todo lo que quede a su izquierda. Luego suma <code>A + C2(B)</code>:<br/>
+          • Si <strong>Carry final = 1</strong> (<code>A ≥ B</code>): resultado positivo directo. <strong>Descarta el carry</strong> (no hace falta segunda suma).<br/>
+          • Si <strong>Carry final = 0</strong> (<code>A &lt; B</code>): resultado negativo en C2 (salvo si <code>B = 0</code>). Aplica otra vez C2 (invertir + 1) al resultado y antepón <code>−</code>.
+        </div>
+        <p class="muted" style="margin:0;font-size:0.88rem;"><strong>¿Por qué las CPU modernas usan C2?</strong> Porque tiene un único cero (<code>0000₂</code>) y resuelve cualquier resta en una sola suma sin acarreo circular.</p>
+      `
     }
   };
 
@@ -357,11 +374,139 @@
         </div>
         <p class="muted" style="font-size:0.82rem;margin-top:0.5rem;">*En un único bloque de 4 bits BCD, los patrones 1010–1111 no son válidos; para representar 10–15 en BCD se requieren dos bloques (ej. 10 = 0001 0000).</p>
       </section>
+
+      <section class="panel" id="guia-complementos">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin-bottom:0.25rem;">Resta Binaria por Complemento a 1 y Complemento a 2</h3>
+            <p class="muted" style="margin:0;">En electrónica digital, restar <code>A − B</code> equivale a sumar <code>A + (−B)</code>. Así el procesador usa el mismo circuito sumador para ambas operaciones.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-guia-ir-simulador">Abrir Simulador en Laboratorio</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-guia-ir-restador">Practicar en Restador por Complemento</button>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <article class="sys-tut-card">
+            <h4 style="margin-top:0;">Complemento a 1 (C1) — Paso a paso</h4>
+            <ol style="margin:0.4rem 0 0;padding-left:1.25rem;display:grid;gap:0.35rem;">
+              <li><strong>Alinea ambos números</strong> con la misma cantidad de bits (ej. 4 u 8 bits).</li>
+              <li><strong>Invierte todos los bits</strong> del sustraendo <code>B</code> (<code>0 → 1</code> y <code>1 → 0</code>) para obtener <code>C1(B)</code>.</li>
+              <li><strong>Suma</strong> <code>A + C1(B)</code> como una suma binaria normal.</li>
+              <li><strong>Si Carry final = 1</strong> (<code>A &gt; B</code>): aplica <em>acarreo circular</em> sumando ese <code>1</code> al resultado.</li>
+              <li><strong>Si Carry final = 0</strong> (<code>A &lt; B</code>): el resultado es negativo; invierte sus bits para leer la magnitud y antepón <code>−</code>. <em>(Si <code>A = B</code>, resulta <code>1111₂</code> = <code>−0</code>).</em></li>
+            </ol>
+          </article>
+
+          <article class="sys-tut-card">
+            <h4 style="margin-top:0;">Complemento a 2 (C2) — Paso a paso</h4>
+            <ol style="margin:0.4rem 0 0;padding-left:1.25rem;display:grid;gap:0.35rem;">
+              <li><strong>Calcula <code>C2(B)</code>:</strong> invierte los bits de <code>B</code> (<code>C1(B)</code>) y suma <code>1</code>. <em>Atajo:</em> de derecha a izquierda, deja igual hasta el primer <code>1</code> e invierte el resto hacia la izquierda.</li>
+              <li><strong>Suma</strong> <code>A + C2(B)</code> con acarreos normales.</li>
+              <li><strong>Si Carry final = 1</strong> (<code>A ≥ B</code>): <strong>descarta el carry</strong>; los <code>n</code> bits obtenidos son directamente el resultado positivo (o <code>0</code>).</li>
+              <li><strong>Si Carry final = 0</strong> (<code>A &lt; B</code>): el resultado es negativo (salvo <code>B = 0</code>); vuelve a aplicar <code>C2</code> al resultado para hallar su magnitud y antepón <code>−</code>.</li>
+            </ol>
+          </article>
+        </div>
+
+        <h4 style="margin:1.1rem 0 0.5rem;">Dos ejemplos resueltos en 4 bits</h4>
+        <div class="cards-grid">
+          <div class="sys-tut-box">
+            <div class="sys-tut-label">Ejemplo 1 · Resultado positivo: 11 − 6 = +5 (1011₂ − 0110₂)</div>
+            <p style="margin:0.35rem 0;"><strong>Con Complemento a 1:</strong><br/>
+              <code>C1(0110) = 1001</code><br/>
+              <code>1011 + 1001 = <strong style="color:var(--warning);">1</strong> 0100</code> (Carry = 1)<br/>
+              Acarreo circular: <code>0100 + 0001 = <strong>0101₂</strong></code> ⇒ <strong>+5₁₀</strong>
+            </p>
+            <p style="margin:0.5rem 0 0;"><strong>Con Complemento a 2:</strong><br/>
+              <code>C2(0110) = 1001 + 1 = 1010</code><br/>
+              <code>1011 + 1010 = <strong style="color:var(--warning);">1</strong> 0101</code> (Carry = 1, se descarta)<br/>
+              Resultado directo: <strong><code>0101₂</code></strong> ⇒ <strong>+5₁₀</strong>
+            </p>
+          </div>
+
+          <div class="sys-tut-box">
+            <div class="sys-tut-label">Ejemplo 2 · Resultado negativo: 5 − 9 = −4 (0101₂ − 1001₂)</div>
+            <p style="margin:0.35rem 0;"><strong>Con Complemento a 1:</strong><br/>
+              <code>C1(1001) = 0110</code><br/>
+              <code>0101 + 0110 = <strong style="color:var(--danger);">0</strong> 1011</code> (Carry = 0 → negativo)<br/>
+              Invertimos <code>1011</code> → <code><strong>0100₂</strong></code> (4) ⇒ <strong>−4₁₀</strong>
+            </p>
+            <p style="margin:0.5rem 0 0;"><strong>Con Complemento a 2:</strong><br/>
+              <code>C2(1001) = 0110 + 1 = 0111</code><br/>
+              <code>0101 + 0111 = <strong style="color:var(--danger);">0</strong> 1100</code> (Carry = 0 → negativo)<br/>
+              <code>C2(1100) = 0011 + 1 = <strong>0100₂</strong></code> (4) ⇒ <strong>−4₁₀</strong>
+            </p>
+          </div>
+        </div>
+
+        <h4 style="margin:1.1rem 0 0.5rem;">Tabla comparativa: C1 vs. C2</h4>
+        <div style="overflow-x:auto;">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Aspecto</th>
+                <th>Complemento a 1 (C1)</th>
+                <th>Complemento a 2 (C2)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cómo se calcula</strong></td>
+                <td>Invertir todos los bits (<code>0 ↔ 1</code>)</td>
+                <td>Invertir todos los bits y sumar <code>1</code> (<code>C1 + 1</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Si Carry final = 1</strong></td>
+                <td>Positivo: sumar ese <code>1</code> al resultado (acarreo circular)</td>
+                <td>Positivo (o <code>0</code>): descartar el carry; resultado directo</td>
+              </tr>
+              <tr>
+                <td><strong>Si Carry final = 0</strong></td>
+                <td>Negativo (o <code>−0</code> si todos son <code>1</code>): invertir bits y poner <code>−</code></td>
+                <td>Negativo (si <code>B &gt; 0</code>): aplicar <code>C2</code> al resultado y poner <code>−</code></td>
+              </tr>
+              <tr>
+                <td><strong>Representación del 0</strong></td>
+                <td>Dos formas: <code>0000</code> (+0) y <code>1111</code> (−0)</td>
+                <td>Una sola forma: <code>0000</code></td>
+              </tr>
+              <tr>
+                <td><strong>Uso en hardware</strong></td>
+                <td>Didáctico / protocolos históricos</td>
+                <td>Estándar universal en procesadores y ALU modernas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     `;
 
     const btnTut = cont.querySelector("#btn-guia-abrir-tut");
     if (btnTut) {
       btnTut.addEventListener("click", () => abrirTutorialSistemas(0));
+    }
+
+    const btnIrSim = cont.querySelector("#btn-guia-ir-simulador");
+    if (btnIrSim) {
+      btnIrSim.addEventListener("click", () => {
+        window.SisteNume.navegar("laboratorio");
+        setTimeout(() => {
+          const sim = document.getElementById("lab-comp-sim");
+          if (sim) sim.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 40);
+      });
+    }
+
+    const btnIrRestador = cont.querySelector("#btn-guia-ir-restador");
+    if (btnIrRestador) {
+      btnIrRestador.addEventListener("click", () => {
+        window.SisteNume.navegar("juegos");
+        if (window.SisteNume.Juegos && window.SisteNume.Juegos.lanzarJuego) {
+          window.SisteNume.Juegos.lanzarJuego("restador");
+        }
+      });
     }
   }
 

@@ -26,7 +26,8 @@
       colorhex: false,
       campana: false,
       sumador: false,
-      ascii: false
+      ascii: false,
+      restador: false
     },
     campanaEstrellas: {
       m1: 0,
@@ -44,7 +45,8 @@
       colorhex: 0,
       campana: 0,
       sumador: 0,
-      ascii: 0
+      ascii: 0,
+      restador: 0
     }
   };
 
@@ -161,6 +163,133 @@
       grupos.push(padded.slice(i, i + tam));
     }
     return grupos;
+  }
+
+  /* ---- Complemento a 1, Complemento a 2 y Resta Binaria ---- */
+  function complementoA1(num, bits) {
+    const b = Math.max(1, Math.min(16, Math.floor(Number(bits) || 4)));
+    const mask = (1 << b) - 1;
+    const n = Math.floor(Number(num) || 0) & mask;
+    return aBinario((~n) & mask, b);
+  }
+
+  function complementoA2(num, bits) {
+    const b = Math.max(1, Math.min(16, Math.floor(Number(bits) || 4)));
+    const mask = (1 << b) - 1;
+    const n = Math.floor(Number(num) || 0) & mask;
+    return aBinario(((~n) + 1) & mask, b);
+  }
+
+  function calcularAcarreosSumaBin(binA, binB) {
+    const n = Math.max(binA.length, binB.length);
+    const aStr = String(binA).padStart(n, "0");
+    const bStr = String(binB).padStart(n, "0");
+    const carries = Array(n + 1).fill(0);
+    const sumBits = Array(n).fill("0");
+    let carry = 0;
+
+    for (let i = n - 1; i >= 0; i--) {
+      const bitA = Number(aStr[i]);
+      const bitB = Number(bStr[i]);
+      const total = bitA + bitB + carry;
+      sumBits[i] = String(total & 1);
+      carry = total >= 2 ? 1 : 0;
+      carries[i] = carry;
+    }
+
+    const sumaBajosBin = sumBits.join("");
+    return {
+      carries,
+      sumaBajosBin,
+      carryFinal: carry,
+      sumaCompletaBin: String(carry) + sumaBajosBin
+    };
+  }
+
+  function restarPorComplemento(a, b, bits, metodo) {
+    const nBits = Math.max(2, Math.min(16, Math.floor(Number(bits) || 4)));
+    const mask = (1 << nBits) - 1;
+    const valA = Math.max(0, Math.min(mask, Math.floor(Number(a) || 0)));
+    const valB = Math.max(0, Math.min(mask, Math.floor(Number(b) || 0)));
+
+    const binA = aBinario(valA, nBits);
+    const binB = aBinario(valB, nBits);
+    const c1B = complementoA1(valB, nBits);
+    const c2B = complementoA2(valB, nBits);
+    const metodoNorm = metodo === "c1" ? "c1" : "c2";
+    const sustraendoComp = metodoNorm === "c1" ? c1B : c2B;
+
+    const sumaInfo = calcularAcarreosSumaBin(binA, sustraendoComp);
+    const sumaBajosNum = parseInt(sumaInfo.sumaBajosBin, 2);
+    const diferenciaDecimal = valA - valB;
+
+    let usaAcarreoCircular = false;
+    let esNegativo = false;
+    let esDobleCero = false;
+    let esRestaCero = false;
+    let resultadoFinalBin = sumaInfo.sumaBajosBin;
+    let magnitudBin = sumaInfo.sumaBajosBin;
+    let magnitudDec = sumaBajosNum;
+
+    if (metodoNorm === "c1") {
+      if (sumaInfo.carryFinal === 1) {
+        usaAcarreoCircular = true;
+        const resultadoFinalNum = (sumaBajosNum + 1) & mask;
+        resultadoFinalBin = aBinario(resultadoFinalNum, nBits);
+        magnitudBin = resultadoFinalBin;
+        magnitudDec = resultadoFinalNum;
+      } else if (valA === valB) {
+        esDobleCero = true;
+        resultadoFinalBin = sumaInfo.sumaBajosBin;
+        magnitudBin = aBinario(0, nBits);
+        magnitudDec = 0;
+      } else {
+        esNegativo = true;
+        resultadoFinalBin = sumaInfo.sumaBajosBin;
+        magnitudBin = complementoA1(sumaBajosNum, nBits);
+        magnitudDec = parseInt(magnitudBin, 2);
+      }
+    } else {
+      if (valB === 0) {
+        esRestaCero = true;
+        resultadoFinalBin = binA;
+        magnitudBin = binA;
+        magnitudDec = valA;
+      } else if (sumaInfo.carryFinal === 1) {
+        resultadoFinalBin = sumaInfo.sumaBajosBin;
+        magnitudBin = sumaInfo.sumaBajosBin;
+        magnitudDec = sumaBajosNum;
+      } else {
+        esNegativo = true;
+        resultadoFinalBin = sumaInfo.sumaBajosBin;
+        magnitudBin = complementoA2(sumaBajosNum, nBits);
+        magnitudDec = parseInt(magnitudBin, 2);
+      }
+    }
+
+    return {
+      metodo: metodoNorm,
+      bits: nBits,
+      a: valA,
+      b: valB,
+      binA,
+      binB,
+      c1B,
+      c2B,
+      sustraendoComp,
+      carries: sumaInfo.carries,
+      carryFinal: sumaInfo.carryFinal,
+      sumaBajosBin: sumaInfo.sumaBajosBin,
+      sumaCompletaBin: sumaInfo.sumaCompletaBin,
+      usaAcarreoCircular,
+      esNegativo,
+      esDobleCero,
+      esRestaCero,
+      resultadoFinalBin,
+      magnitudBin,
+      magnitudDec,
+      diferenciaDecimal
+    };
   }
 
   /* ---- Validación pedagógica de entradas ---- */
@@ -330,6 +459,10 @@
     aHex,
     aBCD,
     agruparBits,
+    complementoA1,
+    complementoA2,
+    calcularAcarreosSumaBin,
+    restarPorComplemento,
     validarYConvertir,
     explicarPesosBinarios,
     explicarAgrupacionOctal,
