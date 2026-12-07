@@ -339,7 +339,8 @@ namespace SisteNumeDesktop
                     var data = _json.Deserialize<Dictionary<string, object>>(bodyTxt) ?? new Dictionary<string, object>();
                     string alumnoId = data.ContainsKey("alumnoId") ? Convert.ToString(data["alumnoId"]) : "";
                     int opcion = data.ContainsKey("opcion") ? Convert.ToInt32(data["opcion"]) : -1;
-                    EnviarJson(ns, _sala.Responder(alumnoId, opcion));
+                    string valorHex = data.ContainsKey("valorHex") ? Convert.ToString(data["valorHex"]) : "";
+                    EnviarJson(ns, _sala.Responder(alumnoId, opcion, valorHex));
                     return;
                 }
 
@@ -676,6 +677,8 @@ namespace SisteNumeDesktop
         private DateTime _inicioPreguntaUtc = DateTime.UtcNow;
         private readonly Dictionary<string, AlumnoInfo> _alumnos = new Dictionary<string, AlumnoInfo>();
         private readonly Dictionary<string, int> _respuestasActuales = new Dictionary<string, int>();
+        private readonly Dictionary<string, string> _respuestasValorActuales = new Dictionary<string, string>();
+        private readonly List<Dictionary<string, object>> _escalaRondaActual = new List<Dictionary<string, object>>();
         private readonly Dictionary<string, EstadisticaTema> _statsTema = new Dictionary<string, EstadisticaTema>();
 
         private string ObtenerCarpetaListas()
@@ -1195,6 +1198,8 @@ namespace SisteNumeDesktop
 
                 _statsTema.Clear();
                 _respuestasActuales.Clear();
+                _respuestasValorActuales.Clear();
+                _escalaRondaActual.Clear();
                 _indicePregunta = 0;
                 _inicioPreguntaUtc = DateTime.UtcNow;
                 _fase = "pregunta";
@@ -1204,7 +1209,26 @@ namespace SisteNumeDesktop
             }
         }
 
-        public Dictionary<string, object> Responder(string alumnoId, int opcion)
+        private static bool ParsearHexRgb(string hex, out int r, out int g, out int b)
+        {
+            r = 0; g = 0; b = 0;
+            if (string.IsNullOrEmpty(hex)) return false;
+            string s = hex.Trim().TrimStart('#').ToUpperInvariant();
+            if (s.Length != 6) return false;
+            try
+            {
+                r = Convert.ToInt32(s.Substring(0, 2), 16);
+                g = Convert.ToInt32(s.Substring(2, 2), 16);
+                b = Convert.ToInt32(s.Substring(4, 2), 16);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public Dictionary<string, object> Responder(string alumnoId, int opcion, string valorHex = "")
         {
             lock (_lock)
             {
@@ -1215,12 +1239,34 @@ namespace SisteNumeDesktop
                 if (_respuestasActuales.ContainsKey(alumnoId))
                     return new Dictionary<string, object> { { "ok", true }, { "yaRespondio", true } };
 
-                _respuestasActuales[alumnoId] = opcion;
                 var preg = _preguntas[_indicePregunta];
-                int correcta = Convert.ToInt32(preg["correcta"]);
+                string tipo = preg.ContainsKey("tipo") ? Convert.ToString(preg["tipo"]) : "";
                 string categoria = preg.ContainsKey("categoria") ? Convert.ToString(preg["categoria"]) : "General";
 
                 var al = _alumnos[alumnoId];
+
+                if (string.Equals(tipo, "colorhex", StringComparison.OrdinalIgnoreCase))
+                {
+                    int rr, gg, bb;
+                    if (!ParsearHexRgb(valorHex, out rr, out gg, out bb))
+                        return new Dictionary<string, object> { { "ok", false }, { "error", "Código de color #RRGGBB inválido." } };
+
+                    string hexNorm = string.Format("#{0:X2}{1:X2}{2:X2}", rr, gg, bb);
+                    _respuestasValorActuales[alumnoId] = hexNorm;
+                    _respuestasActuales[alumnoId] = 0;
+                    al.Respondidas++;
+
+                    if (!_statsTema.ContainsKey(categoria))
+                        _statsTema[categoria] = new EstadisticaTema();
+                    _statsTema[categoria].Total++;
+
+                    _rev++;
+                    return new Dictionary<string, object> { { "ok", true }, { "valorHex", hexNorm } };
+                }
+
+                _respuestasActuales[alumnoId] = opcion;
+                int correcta = Convert.ToInt32(preg["correcta"]);
+
                 al.Respondidas++;
 
                 if (!_statsTema.ContainsKey(categoria))
@@ -1247,6 +1293,64 @@ namespace SisteNumeDesktop
             {
                 if (_fase == "pregunta")
                 {
+                    _escalaRondaActual.Clear();
+                    if (_indicePregunta < _preguntas.Count)
+                    {
+                        var preg = _preguntas[_indicePregunta];
+                        string tipo = preg.ContainsKey("tipo") ? Convert.ToString(preg["tipo"]) : "";
+                        if (string.Equals(tipo, "colorhex", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string objHex = preg.ContainsKey("objetivoHex") ? Convert.ToString(preg["objetivoHex"]) : "#000000";
+                            string categoria = preg.ContainsKey("categoria") ? Convert.ToString(preg["categoria"]) : "Color Hex";
+                            int r0, g0, b0;
+                            if (ParsearHexRgb(objHex, out r0, out g0, out b0))
+                            {
+                                var lista = new List<Dictionary<string, object>>();
+                                foreach (var kv in _respuestasValorActuales)
+                                {
+                                    if (!_alumnos.ContainsKey(kv.Key)) continue;
+                                    int r1, g1, b1;
+                                    if (!ParsearHexRgb(kv.Value, out r1, out g1, out b1)) continue;
+                                    double dist = Math.Sqrt((r1 - r0) * (r1 - r0) + (g1 - g0) * (g1 - g0) + (b1 - b0) * (b1 - b0));
+                                    double cercania = Math.Round(Math.Max(0.0, (1.0 - dist / 441.67295593) * 100.0), 1);
+                                    lista.Add(new Dictionary<string, object>
+                                    {
+                                        { "alumnoId", kv.Key },
+                                        { "nombre", _alumnos[kv.Key].Nombre },
+                                        { "valorHex", kv.Value },
+                                        { "cercania", cercania },
+                                        { "distancia", Math.Round(dist, 1) }
+                                    });
+                                }
+
+                                lista.Sort((a, b) => Convert.ToDouble(a["distancia"]).CompareTo(Convert.ToDouble(b["distancia"])));
+
+                                for (int i = 0; i < lista.Count; i++)
+                                {
+                                    var item = lista[i];
+                                    double cerc = Convert.ToDouble(item["cercania"]);
+                                    int bonoPodio = i == 0 ? 50 : (i == 1 ? 30 : (i == 2 ? 15 : 0));
+                                    int pts = (int)Math.Round(cerc) + bonoPodio;
+                                    string idAl = Convert.ToString(item["alumnoId"]);
+                                    if (_alumnos.ContainsKey(idAl))
+                                    {
+                                        _alumnos[idAl].Puntos += pts;
+                                        if (cerc >= 80.0)
+                                        {
+                                            _alumnos[idAl].Aciertos++;
+                                            if (!_statsTema.ContainsKey(categoria))
+                                                _statsTema[categoria] = new EstadisticaTema();
+                                            _statsTema[categoria].Aciertos++;
+                                        }
+                                    }
+                                    item["puesto"] = i + 1;
+                                    item["puntosRonda"] = pts;
+                                    _escalaRondaActual.Add(item);
+                                }
+                            }
+                        }
+                    }
+
                     _fase = "revelada";
                     _rev++;
                 }
@@ -1259,6 +1363,8 @@ namespace SisteNumeDesktop
             lock (_lock)
             {
                 _respuestasActuales.Clear();
+                _respuestasValorActuales.Clear();
+                _escalaRondaActual.Clear();
                 if (_indicePregunta + 1 < _preguntas.Count)
                 {
                     _indicePregunta++;
@@ -1282,6 +1388,8 @@ namespace SisteNumeDesktop
                 _fase = "lobby";
                 _preguntas.Clear();
                 _respuestasActuales.Clear();
+                _respuestasValorActuales.Clear();
+                _escalaRondaActual.Clear();
                 _statsTema.Clear();
                 _indicePregunta = 0;
                 if (limpiarAlumnos) _alumnos.Clear();
@@ -1340,6 +1448,7 @@ namespace SisteNumeDesktop
                 bool registrado = !string.IsNullOrEmpty(alumnoId) && _alumnos.ContainsKey(alumnoId);
                 bool yaRespondio = registrado && _respuestasActuales.ContainsKey(alumnoId);
                 int miOpcion = yaRespondio ? _respuestasActuales[alumnoId] : -1;
+                string miValorHex = (registrado && _respuestasValorActuales.ContainsKey(alumnoId)) ? _respuestasValorActuales[alumnoId] : "";
 
                 Dictionary<string, object> pregPublica = null;
                 int[] distribucion = new[] { 0, 0, 0, 0 };
@@ -1347,8 +1456,10 @@ namespace SisteNumeDesktop
                 if ((_fase == "pregunta" || _fase == "revelada") && _indicePregunta < _preguntas.Count)
                 {
                     var p = _preguntas[_indicePregunta];
+                    string tipoPreg = p.ContainsKey("tipo") ? Convert.ToString(p["tipo"]) : "";
                     pregPublica = new Dictionary<string, object>
                     {
+                        { "tipo", tipoPreg },
                         { "tema", p.ContainsKey("tema") ? p["tema"] : "" },
                         { "origen", p.ContainsKey("origen") ? p["origen"] : null },
                         { "destino", p.ContainsKey("destino") ? p["destino"] : null },
@@ -1356,9 +1467,15 @@ namespace SisteNumeDesktop
                         { "opciones", p.ContainsKey("opciones") ? p["opciones"] : null }
                     };
 
+                    if (string.Equals(tipoPreg, "colorhex", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!esAlumno || _fase == "revelada")
+                            pregPublica["objetivoHex"] = p.ContainsKey("objetivoHex") ? p["objetivoHex"] : "#000000";
+                    }
+
                     if (_fase == "revelada")
                     {
-                        pregPublica["correcta"] = p["correcta"];
+                        pregPublica["correcta"] = p.ContainsKey("correcta") ? p["correcta"] : 0;
                         pregPublica["explicacion"] = p.ContainsKey("explicacion") ? p["explicacion"] : "";
                         if (!esAlumno)
                         {
@@ -1373,6 +1490,19 @@ namespace SisteNumeDesktop
                 // Payload ultraligero para celulares de alumnos
                 if (esAlumno)
                 {
+                    Dictionary<string, object> miEscala = null;
+                    if (_fase == "revelada" && registrado)
+                    {
+                        foreach (var item in _escalaRondaActual)
+                        {
+                            if (Convert.ToString(item["alumnoId"]) == alumnoId)
+                            {
+                                miEscala = item;
+                                break;
+                            }
+                        }
+                    }
+
                     var respAl = new Dictionary<string, object>
                     {
                         { "ok", true },
@@ -1385,6 +1515,8 @@ namespace SisteNumeDesktop
                         { "registrado", registrado },
                         { "yaRespondio", yaRespondio },
                         { "miOpcion", miOpcion },
+                        { "miValorHex", miValorHex },
+                        { "miEscala", miEscala },
                         { "pregunta", pregPublica }
                     };
 
@@ -1468,6 +1600,7 @@ namespace SisteNumeDesktop
                     { "totalPreguntas", _preguntas.Count },
                     { "pregunta", pregPublica },
                     { "distribucion", distribucion },
+                    { "escalaRonda", _fase == "revelada" ? _escalaRondaActual : new List<Dictionary<string, object>>() },
                     { "conteoRespuestas", _respuestasActuales.Count },
                     { "totalAlumnos", _alumnos.Count },
                     { "alumnos", ranking },

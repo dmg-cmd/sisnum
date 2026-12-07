@@ -2,6 +2,11 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.9` — Color Hex por aproximación con escala grupal en Aula LAN y práctica libre
+- Añadida la modalidad grupal **"🎨 Color Hex por Aproximación (Escala)"** en **Aula LAN** ([SisteNumeLauncher.cs](../desktop/SisteNumeLauncher.cs), [aula.js](../js/aula.js)): el docente proyecta un color objetivo en el pizarrón (`#??????`), los alumnos ajustan Rojo, Verde y Azul (`#RRGGBB`) desde el celular y, al revelar, se genera automáticamente una **escala ordenada por cercanía (`0%–100%`)** con puntaje proporcional y bono de podio (`🥇 +50 · 🥈 +30 · 🥉 +15`).
+- Añadido el submodo **"🎯 Práctica de Aproximación (entrena para Aula LAN)"** dentro de *6. Estudio de Color Hex* ([juegos.js](../js/juegos.js)) con sliders RGB en vivo, medición de cercanía y consejos canal por canal para practicar antes de jugar en clase.
+- Añadidos estilos para la escala de cercanía y controles deslizantes táctiles en [css/styles.css](../css/styles.css), actualizada la versión a **`0.1.9`** en [index.html](../index.html) y [README.md](../README.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.8` — Estudio de Color Hex simplificado y progresivo
 - Rediseñado *Estudio de Color Hex* ([juegos.js](../js/juegos.js), [css/styles.css](../css/styles.css)) para eliminar divisiones mentales difíciles por 16 y ofrecer una curva progresiva clara:
   - **Nivel Inicial:** 3 botones directos por canal (`00` Apagado, `80` Medio, `FF` Máximo) con barra visual de intensidad RGB.

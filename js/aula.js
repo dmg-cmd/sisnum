@@ -22,6 +22,8 @@
     tema: "mixto",
     cantidad: 8
   };
+  let alumnoRgb = [128, 128, 128];
+  let ultimaPreguntaAlumno = -1;
 
   function esModoHttp() {
     return window.location.protocol === "http:" || window.location.protocol === "https:";
@@ -240,6 +242,34 @@
     };
   }
 
+  function preguntaColorHexAprox() {
+    let r = SN.aleatorioEntre(0, 15) * 17;
+    let g = SN.aleatorioEntre(0, 15) * 17;
+    let b = SN.aleatorioEntre(0, 15) * 17;
+    // Asegurar contraste vivo entre canales (evitar grises casi iguales)
+    if (Math.max(r, g, b) - Math.min(r, g, b) < 80) {
+      const canalAlto = SN.aleatorioEntre(0, 2);
+      const canalBajo = (canalAlto + SN.aleatorioEntre(1, 2)) % 3;
+      const arr = [r, g, b];
+      arr[canalAlto] = SN.aleatorioEntre(190, 255);
+      arr[canalBajo] = SN.aleatorioEntre(0, 65);
+      r = arr[0]; g = arr[1]; b = arr[2];
+    }
+    const hex = `#${SN.aHex(r).padStart(2, "0")}${SN.aHex(g).padStart(2, "0")}${SN.aHex(b).padStart(2, "0")}`;
+    return {
+      tipo: "colorhex",
+      tema: "Color Hex por Aproximación",
+      categoria: "Color Hex",
+      origen: null,
+      destino: { clave: "hex", label: "Hexadecimal (#RRGGBB)" },
+      enunciado: "Observa el color proyectado en el pizarrón y acércate lo máximo posible armando su código #RRGGBB:",
+      objetivoHex: hex,
+      opciones: [],
+      correcta: 0,
+      explicacion: `Color real: ${hex} (Rojo=${r}, Verde=${g}, Azul=${b}).`
+    };
+  }
+
   function generarPaquetePreguntas(tema, cantidad) {
     const lista = [];
     const generadoresMix = [preguntaBinario, preguntaOctal, preguntaHex, preguntaBCD];
@@ -248,6 +278,7 @@
       else if (tema === "octal") lista.push(preguntaOctal());
       else if (tema === "hex") lista.push(preguntaHex());
       else if (tema === "bcd") lista.push(preguntaBCD());
+      else if (tema === "colorhex") lista.push(preguntaColorHexAprox());
       else lista.push(generadoresMix[i % generadoresMix.length]());
     }
     return lista;
@@ -575,6 +606,7 @@
                   <option value="octal" ${configDocente.tema === "octal" ? "selected" : ""}>Sistema Octal</option>
                   <option value="hex" ${configDocente.tema === "hex" ? "selected" : ""}>Sistema Hexadecimal</option>
                   <option value="bcd" ${configDocente.tema === "bcd" ? "selected" : ""}>Código BCD (8421)</option>
+                  <option value="colorhex" ${configDocente.tema === "colorhex" ? "selected" : ""}>🎨 Color Hex por Aproximación (Escala)</option>
                 </select>
               </label>
               <label class="inline-select" style="display:flex;justify-content:space-between;margin:0.5rem 0;">
@@ -703,56 +735,114 @@
     if (est.fase === "pregunta" || est.fase === "revelada") {
       const p = est.pregunta;
       const revelada = est.fase === "revelada";
-      const letras = ["A", "B", "C", "D"];
 
-      const optsHtml = (p.opciones || [])
-        .map((op, idx) => {
-          let cls = "";
-          if (revelada && idx === p.correcta) cls = "correct";
-          const votos = revelada ? `<span class="votos-pill">${est.distribucion[idx] || 0} voto(s)</span>` : "";
-          return `
-            <div class="quiz-opt-btn mono ${cls}" style="cursor:default;display:flex;justify-content:space-between;align-items:center;">
-              <span><strong style="opacity:0.7;margin-right:0.45rem;">${letras[idx]}.</strong> ${op}</span>
-              ${votos}
-            </div>
-          `;
-        })
-        .join("");
+      if (p && p.tipo === "colorhex") {
+        const escala = est.escalaRonda || [];
+        const medallas = ["🥇", "🥈", "🥉"];
+        const escalaHtml = escala.length
+          ? escala.map((item, idx) => `
+              <div class="escala-row">
+                <span class="escala-badge">${medallas[idx] || `#${item.puesto}`}</span>
+                <span class="escala-swatch" style="background:${item.valorHex};" title="${item.valorHex}"></span>
+                <div style="flex:1;min-width:140px;">
+                  <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                    <strong>${item.nombre}</strong>
+                    <span class="mono" style="font-size:0.86rem;">${item.valorHex} · <strong>${item.cercania}%</strong></span>
+                  </div>
+                  <div class="escala-bar"><div class="escala-bar-fill" style="width:${item.cercania}%;"></div></div>
+                </div>
+                <span class="votos-pill" style="color:var(--success);">+${item.puntosRonda} pts</span>
+              </div>
+            `).join("")
+          : `<p class="muted">Ningún alumno envió un color en esta ronda.</p>`;
 
-      cont.innerHTML = `
-        <div class="panel">
-          <div class="game-hud">
-            <div>
-              <strong>Pregunta ${est.indicePregunta + 1} de ${est.totalPreguntas}</strong> · <span class="muted">${p.tema}</span>
+        cont.innerHTML = `
+          <div class="panel">
+            <div class="game-hud">
+              <div>
+                <strong>Ronda ${est.indicePregunta + 1} de ${est.totalPreguntas}</strong> · <span class="muted">${p.tema}</span>
+              </div>
+              <div class="hud-stats">
+                <span>Enviaron color: <strong>${est.conteoRespuestas} / ${est.totalAlumnos}</strong></span>
+                <button class="btn btn-ghost btn-sm" id="btn-cancelar-comp">Terminar</button>
+              </div>
             </div>
-            <div class="hud-stats">
-              <span>Respondieron: <strong>${est.conteoRespuestas} / ${est.totalAlumnos}</strong></span>
-              <button class="btn btn-ghost btn-sm" id="btn-cancelar-comp">Terminar</button>
+
+            <div class="target-banner">
+              ${renderRutaHtml(p)}
+              <h2 style="margin:0.45rem 0 0.75rem;">${p.enunciado}</h2>
+              <div class="color-big-target" style="background:${p.objetivoHex || "#000000"};" aria-label="Color objetivo proyectado"></div>
+              <div class="target-number" style="margin-top:0.5rem;">${revelada ? (p.objetivoHex || "#000000") : "#??????"}</div>
+            </div>
+
+            ${revelada ? `
+              <div class="feedback-box ok">
+                <strong>Escala de aproximación al color real (${p.objetivoHex}):</strong>
+                <p style="margin:0.3rem 0 0.7rem;font-size:0.88rem;">${p.explicacion} · Escala: 0–100 pts según cercanía + bono podio (🥇 +50 · 🥈 +30 · 🥉 +15).</p>
+                <div class="escala-list">${escalaHtml}</div>
+              </div>
+            ` : ""}
+
+            <div class="header-actions" style="justify-content:center;margin-top:1.1rem;">
+              ${!revelada
+                ? `<button class="btn btn-primary" id="btn-revelar">Revelar color real y escala 🏆</button>`
+                : `<button class="btn btn-primary" id="btn-siguiente">${est.indicePregunta + 1 < est.totalPreguntas ? "Siguiente color →" : "Ver Podio y Diagnóstico del Curso 🏆"}</button>`
+              }
             </div>
           </div>
+        `;
+      } else {
+        const letras = ["A", "B", "C", "D"];
 
-          <div class="target-banner">
-            ${renderRutaHtml(p)}
-            <h2 style="margin:0.5rem 0 0;">${p.enunciado}</h2>
-          </div>
+        const optsHtml = (p.opciones || [])
+          .map((op, idx) => {
+            let cls = "";
+            if (revelada && idx === p.correcta) cls = "correct";
+            const votos = revelada ? `<span class="votos-pill">${est.distribucion[idx] || 0} voto(s)</span>` : "";
+            return `
+              <div class="quiz-opt-btn mono ${cls}" style="cursor:default;display:flex;justify-content:space-between;align-items:center;">
+                <span><strong style="opacity:0.7;margin-right:0.45rem;">${letras[idx]}.</strong> ${op}</span>
+                ${votos}
+              </div>
+            `;
+          })
+          .join("");
 
-          <div class="quiz-options">${optsHtml}</div>
-
-          ${revelada ? `
-            <div class="feedback-box ok">
-              <strong>Explicación para repasar en el pizarrón:</strong>
-              <p style="margin:0.4rem 0 0;">${p.explicacion}</p>
+        cont.innerHTML = `
+          <div class="panel">
+            <div class="game-hud">
+              <div>
+                <strong>Pregunta ${est.indicePregunta + 1} de ${est.totalPreguntas}</strong> · <span class="muted">${p.tema}</span>
+              </div>
+              <div class="hud-stats">
+                <span>Respondieron: <strong>${est.conteoRespuestas} / ${est.totalAlumnos}</strong></span>
+                <button class="btn btn-ghost btn-sm" id="btn-cancelar-comp">Terminar</button>
+              </div>
             </div>
-          ` : ""}
 
-          <div class="header-actions" style="justify-content:center;margin-top:1.1rem;">
-            ${!revelada
-              ? `<button class="btn btn-primary" id="btn-revelar">Revelar respuesta y explicación</button>`
-              : `<button class="btn btn-primary" id="btn-siguiente">${est.indicePregunta + 1 < est.totalPreguntas ? "Siguiente pregunta →" : "Ver Podio y Diagnóstico del Curso 🏆"}</button>`
-            }
+            <div class="target-banner">
+              ${renderRutaHtml(p)}
+              <h2 style="margin:0.5rem 0 0;">${p.enunciado}</h2>
+            </div>
+
+            <div class="quiz-options">${optsHtml}</div>
+
+            ${revelada ? `
+              <div class="feedback-box ok">
+                <strong>Explicación para repasar en el pizarrón:</strong>
+                <p style="margin:0.4rem 0 0;">${p.explicacion}</p>
+              </div>
+            ` : ""}
+
+            <div class="header-actions" style="justify-content:center;margin-top:1.1rem;">
+              ${!revelada
+                ? `<button class="btn btn-primary" id="btn-revelar">Revelar respuesta y explicación</button>`
+                : `<button class="btn btn-primary" id="btn-siguiente">${est.indicePregunta + 1 < est.totalPreguntas ? "Siguiente pregunta →" : "Ver Podio y Diagnóstico del Curso 🏆"}</button>`
+              }
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
 
       cont.querySelector("#btn-cancelar-comp").addEventListener("click", async () => {
         await apiPost("/api/aula/reiniciar", { limpiarAlumnos: false });
@@ -953,6 +1043,123 @@
     if (est.fase === "pregunta" || est.fase === "revelada") {
       const p = est.pregunta;
       const revelada = est.fase === "revelada";
+
+      if (ultimaPreguntaAlumno !== est.indicePregunta) {
+        ultimaPreguntaAlumno = est.indicePregunta;
+        alumnoRgb = [128, 128, 128];
+      }
+
+      if (p && p.tipo === "colorhex") {
+        const hexActual = `#${SN.aHex(alumnoRgb[0]).padStart(2, "0")}${SN.aHex(alumnoRgb[1]).padStart(2, "0")}${SN.aHex(alumnoRgb[2]).padStart(2, "0")}`;
+
+        if (!est.yaRespondio && !revelada) {
+          cont.innerHTML = `
+            <div class="panel" style="max-width:560px;margin:0 auto;">
+              <div class="game-hud">
+                <strong>${alumnoNombre}</strong>
+                <span>Ronda ${est.indicePregunta + 1} / ${est.totalPreguntas}</span>
+              </div>
+
+              <div class="target-banner" style="padding:0.85rem;">
+                ${renderRutaHtml(p)}
+                <p style="margin:0.4rem 0 0;font-size:0.95rem;"><strong>${p.enunciado}</strong></p>
+              </div>
+
+              <div class="color-swatch-box" style="margin:0.75rem 0;">
+                <div class="color-swatch" id="al-rgb-swatch" style="background:${hexActual};height:78px;"></div>
+                <strong class="mono" id="al-rgb-hex" style="font-size:1.2rem;color:var(--primary);">${hexActual}</strong>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                ${[
+                  ["Rojo (RR)", 0, "#ef4444"],
+                  ["Verde (GG)", 1, "#22c55e"],
+                  ["Azul (BB)", 2, "#38bdf8"]
+                ].map(([lbl, idx, col]) => `
+                  <div class="rgb-slider-card" style="border-left:4px solid ${col};">
+                    <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;">
+                      <span>${lbl}</span>
+                      <span class="mono" id="al-rgb-lbl-${idx}">0x${SN.aHex(alumnoRgb[idx]).padStart(2, "0")} (${alumnoRgb[idx]})</span>
+                    </div>
+                    <input type="range" class="rgb-range" min="0" max="255" value="${alumnoRgb[idx]}" data-al-rgb="${idx}" />
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+                <button type="button" class="btn btn-primary" id="btn-enviar-rgb">Enviar mi color ${hexActual}</button>
+              </div>
+            </div>
+          `;
+
+          cont.querySelectorAll("[data-al-rgb]").forEach((inp) => {
+            inp.addEventListener("input", () => {
+              const idx = Number(inp.dataset.alRgb);
+              alumnoRgb[idx] = Number(inp.value);
+              const nuevoHex = `#${SN.aHex(alumnoRgb[0]).padStart(2, "0")}${SN.aHex(alumnoRgb[1]).padStart(2, "0")}${SN.aHex(alumnoRgb[2]).padStart(2, "0")}`;
+              const sw = document.getElementById("al-rgb-swatch");
+              const hx = document.getElementById("al-rgb-hex");
+              const lb = document.getElementById(`al-rgb-lbl-${idx}`);
+              const bt = document.getElementById("btn-enviar-rgb");
+              if (sw) sw.style.background = nuevoHex;
+              if (hx) hx.textContent = nuevoHex;
+              if (lb) lb.textContent = `0x${SN.aHex(alumnoRgb[idx]).padStart(2, "0")} (${alumnoRgb[idx]})`;
+              if (bt) bt.textContent = `Enviar mi color ${nuevoHex}`;
+            });
+          });
+
+          cont.querySelector("#btn-enviar-rgb").addEventListener("click", async () => {
+            const envioHex = `#${SN.aHex(alumnoRgb[0]).padStart(2, "0")}${SN.aHex(alumnoRgb[1]).padStart(2, "0")}${SN.aHex(alumnoRgb[2]).padStart(2, "0")}`;
+            await apiPost("/api/aula/responder", { alumnoId, opcion: 0, valorHex: envioHex });
+            ultimaRev = -1;
+          });
+          return;
+        }
+
+        const miHex = est.miValorHex || hexActual;
+        const miEsc = est.miEscala;
+
+        cont.innerHTML = `
+          <div class="panel" style="max-width:560px;margin:0 auto;">
+            <div class="game-hud">
+              <strong>${alumnoNombre}</strong>
+              <span>Ronda ${est.indicePregunta + 1} / ${est.totalPreguntas}</span>
+            </div>
+
+            ${!revelada ? `
+              <div class="color-swatch-box" style="margin:0.8rem 0;">
+                <div class="color-swatch" style="background:${miHex};height:88px;"></div>
+                <strong class="mono">${miHex}</strong>
+              </div>
+              <div class="feedback-box info">
+                <strong>¡Color enviado!</strong> Espera a que el docente revele el color real y la escala en el pizarrón…
+              </div>
+            ` : `
+              <div class="color-compare">
+                <div class="color-swatch-box">
+                  <div class="color-swatch" style="background:${p.objetivoHex || "#000000"};"></div>
+                  <strong>Color Real</strong>
+                  <span class="mono">${p.objetivoHex || "#000000"}</span>
+                </div>
+                <div class="color-swatch-box">
+                  <div class="color-swatch" style="background:${est.miValorHex || "#000000"};"></div>
+                  <strong>Tu Color</strong>
+                  <span class="mono">${est.miValorHex || "Sin envío"}</span>
+                </div>
+              </div>
+              <div class="feedback-box ${miEsc && miEsc.cercania >= 80 ? "ok" : "info"}">
+                ${miEsc
+                  ? `<strong>Puesto #${miEsc.puesto} en la escala · ${miEsc.cercania}% de cercanía (+${miEsc.puntosRonda} pts)</strong>`
+                  : `<strong>No enviaste color en esta ronda.</strong>`
+                }
+                <p style="margin:0.4rem 0 0;">${p.explicacion}</p>
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
       const letras = ["A", "B", "C", "D"];
 
       const botonesHtml = (p.opciones || [])

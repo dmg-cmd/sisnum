@@ -1321,13 +1321,13 @@
   }
 
   /* ========================================================================
-     JUEGO 6: ESTUDIO DE COLOR HEX (#RRGGBB · Luz RGB + 4 bits -> Hex)
+     JUEGO 6: ESTUDIO DE COLOR HEX (#RRGGBB · Luz RGB + Práctica Aproximación)
      ======================================================================== */
   let colorState = {};
 
   function iniciarColorHex() {
     iniciarTimerArcade(() => mostrarFinArcade("Estudio de Color Hex"));
-    nuevaRondaColorHex();
+    nuevaRondaColorHex("exacto");
   }
 
   function generarCanalPorNivel(nivel) {
@@ -1343,19 +1343,43 @@
     return nibs[SN.aleatorioEntre(0, nibs.length - 1)] * 16 + nibs[SN.aleatorioEntre(0, nibs.length - 1)];
   }
 
-  function nuevaRondaColorHex() {
+  function generarColorVivoAprox() {
+    let arr = [
+      SN.aleatorioEntre(0, 15) * 17,
+      SN.aleatorioEntre(0, 15) * 17,
+      SN.aleatorioEntre(0, 15) * 17
+    ];
+    if (Math.max(arr[0], arr[1], arr[2]) - Math.min(arr[0], arr[1], arr[2]) < 80) {
+      const hi = SN.aleatorioEntre(0, 2);
+      const lo = (hi + SN.aleatorioEntre(1, 2)) % 3;
+      arr[hi] = SN.aleatorioEntre(190, 255);
+      arr[lo] = SN.aleatorioEntre(0, 65);
+    }
+    return arr;
+  }
+
+  function nuevaRondaColorHex(modoForzado) {
     const nivel = SN.estado.nivelAsignado || "inicial";
-    let r = generarCanalPorNivel(nivel);
-    let g = generarCanalPorNivel(nivel);
-    let b = generarCanalPorNivel(nivel);
-    if (r === g && g === b) {
-      r = r === 0xFF ? 0x00 : 0xFF;
+    const modoPractica = modoForzado || (colorState && colorState.modoPractica) || "exacto";
+
+    let r, g, b;
+    if (modoPractica === "aprox") {
+      [r, g, b] = generarColorVivoAprox();
+    } else {
+      r = generarCanalPorNivel(nivel);
+      g = generarCanalPorNivel(nivel);
+      b = generarCanalPorNivel(nivel);
+      if (r === g && g === b) {
+        r = r === 0xFF ? 0x00 : 0xFF;
+      }
     }
 
     colorState = {
+      modoPractica,
       nivel,
       objetivo: [r, g, b],
       usuarioHex: ["0", "0", "0", "0", "0", "0"],
+      aproxRgb: [128, 128, 128],
       resuelto: false,
       mostrarPista: false
     };
@@ -1367,15 +1391,159 @@
     const st = colorState;
     const hexDigs = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"];
     const mostrarAyudasCanal = SN.estado.ayudas !== "experto";
+    const esAprox = st.modoPractica === "aprox";
 
     const objHexStr = "#" + st.objetivo.map((v) => SN.aHex(v).padStart(2, "0")).join("");
-    const usrHexStr = "#" + st.usuarioHex.join("");
+    const usrHexStr = esAprox
+      ? "#" + st.aproxRgb.map((v) => SN.aHex(v).padStart(2, "0")).join("")
+      : "#" + st.usuarioHex.join("");
+
+    const selectorSubmodoHtml = `
+      <div class="header-actions" style="justify-content:center;margin-bottom:0.85rem;">
+        <button type="button" class="chip ${!esAprox ? "active" : ""}" id="btn-color-modo-exacto">🔢 Conversión Exacta</button>
+        <button type="button" class="chip ${esAprox ? "active" : ""}" id="btn-color-modo-aprox">🎯 Práctica de Aproximación (entrena para Aula LAN)</button>
+      </div>
+    `;
 
     const canalesMeta = [
       { nombre: "Rojo (RR)", clave: "R", color: "#ef4444", hiIdx: 0, loIdx: 1, objVal: st.objetivo[0] },
       { nombre: "Verde (GG)", clave: "G", color: "#22c55e", hiIdx: 2, loIdx: 3, objVal: st.objetivo[1] },
       { nombre: "Azul (BB)", clave: "B", color: "#38bdf8", hiIdx: 4, loIdx: 5, objVal: st.objetivo[2] }
     ];
+
+    if (esAprox) {
+      const slidersHtml = [
+        ["Rojo (RR)", 0, "#ef4444"],
+        ["Verde (GG)", 1, "#22c55e"],
+        ["Azul (BB)", 2, "#38bdf8"]
+      ].map(([lbl, idx, col]) => `
+        <div class="rgb-slider-card" style="border-left:4px solid ${col};">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;">
+            <span>${lbl}</span>
+            <span class="mono" id="prx-lbl-${idx}">0x${SN.aHex(st.aproxRgb[idx]).padStart(2, "0")} (${st.aproxRgb[idx]})</span>
+          </div>
+          <input type="range" class="rgb-range" min="0" max="255" value="${st.aproxRgb[idx]}" data-prx-idx="${idx}" ${st.resuelto ? "disabled" : ""} />
+        </div>
+      `).join("");
+
+      esc.innerHTML = `
+        <div class="panel">
+          ${renderGameHud("Estudio de Color Hex")}
+          ${selectorSubmodoHtml}
+
+          <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <span><strong>Entrenamiento Aula LAN:</strong> Mira el <strong>Color Objetivo</strong> (sin números) y desliza Rojo, Verde y Azul hasta acercarte lo máximo posible.</span>
+            <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+          </div>
+
+          <div class="color-compare">
+            <div class="color-swatch-box">
+              <div class="color-swatch" style="background:${objHexStr};" aria-label="Color objetivo"></div>
+              <strong>Color Objetivo</strong>
+              <span class="muted mono" style="font-size:0.86rem;">${st.resuelto ? objHexStr : "#??????"}</span>
+            </div>
+            <div class="color-swatch-box">
+              <div class="color-swatch" id="prx-swatch" style="background:${usrHexStr};" aria-label="Tu mezcla actual"></div>
+              <strong>Tu Mezcla Actual</strong>
+              <span class="mono" id="prx-hex" style="font-size:0.98rem;font-weight:800;color:var(--primary);">${usrHexStr}</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.65rem;max-width:600px;margin:0 auto;">${slidersHtml}</div>
+
+          <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+            ${!st.resuelto ? `<button class="btn btn-primary" id="btn-verificar-aprox">Medir cercanía (${usrHexStr})</button>` : ""}
+          </div>
+
+          <div id="color-aprox-feedback"></div>
+        </div>
+      `;
+
+      esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+      esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("colorhex", false));
+      esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("hex"));
+      esc.querySelector("#btn-color-modo-exacto").addEventListener("click", () => nuevaRondaColorHex("exacto"));
+      esc.querySelector("#btn-color-modo-aprox").addEventListener("click", () => nuevaRondaColorHex("aprox"));
+
+      esc.querySelectorAll("[data-prx-idx]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const idx = Number(inp.dataset.prxIdx);
+          st.aproxRgb[idx] = Number(inp.value);
+          const nuevoHex = "#" + st.aproxRgb.map((v) => SN.aHex(v).padStart(2, "0")).join("");
+          const sw = document.getElementById("prx-swatch");
+          const hx = document.getElementById("prx-hex");
+          const lb = document.getElementById(`prx-lbl-${idx}`);
+          const bt = document.getElementById("btn-verificar-aprox");
+          if (sw) sw.style.background = nuevoHex;
+          if (hx) hx.textContent = nuevoHex;
+          if (lb) lb.textContent = `0x${SN.aHex(st.aproxRgb[idx]).padStart(2, "0")} (${st.aproxRgb[idx]})`;
+          if (bt) bt.textContent = `Medir cercanía (${nuevoHex})`;
+        });
+      });
+
+      const mostrarResultadoAprox = () => {
+        const dr = st.aproxRgb[0] - st.objetivo[0];
+        const dg = st.aproxRgb[1] - st.objetivo[1];
+        const db = st.aproxRgb[2] - st.objetivo[2];
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        const cercania = Number(Math.max(0, (1 - dist / 441.67295593) * 100).toFixed(1));
+
+        const consejoCanal = (nombre, diff) => {
+          if (Math.abs(diff) <= 18) return `${nombre}: muy bien`;
+          return diff < 0 ? `${nombre}: faltó luz (+${Math.abs(diff)})` : `${nombre}: te pasaste (-${Math.abs(diff)})`;
+        };
+        const consejos = [
+          consejoCanal("Rojo", dr),
+          consejoCanal("Verde", dg),
+          consejoCanal("Azul", db)
+        ].join(" · ");
+
+        const ok = cercania >= 80;
+        const fb = document.getElementById("color-aprox-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "info"}`;
+        fb.innerHTML = `
+          <strong>${cercania >= 93 ? "🥇 ¡Ojo clínico!" : ok ? "🥈 ¡Excelente aproximación!" : "🥉 ¡Sigue afinando la vista!"} — ${cercania}% de cercanía</strong>
+          <p style="margin:0.35rem 0;font-size:0.9rem;">Color real: <strong class="mono">${objHexStr}</strong> (R=${st.objetivo[0]}, G=${st.objetivo[1]}, B=${st.objetivo[2]})</p>
+          <p class="muted" style="margin:0 0 0.75rem;font-size:0.84rem;">${consejos}</p>
+          <button class="btn btn-primary btn-sm" id="btn-sig-aprox">Siguiente color →</button>
+        `;
+        fb.querySelector("#btn-sig-aprox").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaColorHex("aprox");
+        });
+      };
+
+      if (st.resuelto) {
+        mostrarResultadoAprox();
+      } else {
+        const btnVerAprox = esc.querySelector("#btn-verificar-aprox");
+        if (btnVerAprox) {
+          btnVerAprox.addEventListener("click", () => {
+            st.resuelto = true;
+            const dr = st.aproxRgb[0] - st.objetivo[0];
+            const dg = st.aproxRgb[1] - st.objetivo[1];
+            const db = st.aproxRgb[2] - st.objetivo[2];
+            const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+            const cercania = Math.max(0, (1 - dist / 441.67295593) * 100);
+            if (cercania >= 80) {
+              racha++;
+              const ganados = Math.round(cercania / 2) + racha * 5;
+              puntosSesion += ganados;
+              SN.sumarPuntos(ganados, "colorhex", puntosSesion);
+            } else {
+              racha = 0;
+              if (cercania >= 60) {
+                const ganados = Math.round(cercania / 3);
+                puntosSesion += ganados;
+                SN.sumarPuntos(ganados, "colorhex", puntosSesion);
+              }
+            }
+            renderColorHex();
+          });
+        }
+      }
+      return;
+    }
 
     const etiquetaMetaInicial = (val) => {
       if (val === 0xFF) return "Máximo (255)";
@@ -1464,6 +1632,7 @@
     esc.innerHTML = `
       <div class="panel">
         ${renderGameHud("Estudio de Color Hex")}
+        ${selectorSubmodoHtml}
 
         <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
           <span><strong>Código #RRGGBB:</strong> ${textoCapsula}</span>
@@ -1509,6 +1678,8 @@
     esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
     esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("colorhex", false));
     esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("hex"));
+    esc.querySelector("#btn-color-modo-exacto").addEventListener("click", () => nuevaRondaColorHex("exacto"));
+    esc.querySelector("#btn-color-modo-aprox").addEventListener("click", () => nuevaRondaColorHex("aprox"));
 
     esc.querySelectorAll("[data-ch-par]").forEach((btn) => {
       btn.addEventListener("click", () => {
