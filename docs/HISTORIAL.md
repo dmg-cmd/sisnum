@@ -2,6 +2,13 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.1.8` — Estudio de Color Hex simplificado y progresivo
+- Rediseñado *Estudio de Color Hex* ([juegos.js](../js/juegos.js), [css/styles.css](../css/styles.css)) para eliminar divisiones mentales difíciles por 16 y ofrecer una curva progresiva clara:
+  - **Nivel Inicial:** 3 botones directos por canal (`00` Apagado, `80` Medio, `FF` Máximo) con barra visual de intensidad RGB.
+  - **Nivel Intermedio:** consigna binaria en 2 bloques de 4 bits con 5 botones rápidos (`00`, `40`, `80`, `C0`, `FF`).
+  - **Nivel Avanzado:** traducción directa de 2 bloques de 4 bits a los 2 selectores Hex (`0–F`).
+- Actualizada la versión a **`0.1.8`** en [index.html](../index.html), [README.md](../README.md) y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.1.7` — Matriz Lógica sin pistas anticipadas (validación al verificar)
 - Modificado *Matriz Lógica* ([juegos.js](../js/juegos.js)) para que las filas y columnas no muestren si están correctas ni se iluminen en verde mientras el alumno coloca los `1`, revelando los aciertos/errores recién al pulsar **"Verificar matriz"**, evitando el tanteo visual.
 - Actualizada la versión a **`0.1.7`** en [index.html](../index.html) (con `js/juegos.js?v=0.1.7` y `css/styles.css?v=0.1.7`), [README.md](../README.md) y recompilado [SisteNume.exe](../SisteNume.exe).

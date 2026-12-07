@@ -120,19 +120,19 @@
       titulo: "¿Cómo funciona Estudio de Color Hex?",
       pasos: [
         {
-          subtitulo: "1. Los colores web usan 3 canales: #RRGGBB",
-          texto: "Cada par hexadecimal controla la intensidad (00 a FF, es decir 0 a 255) de un canal de luz: <strong>Rojo (RR)</strong>, <strong>Verde (GG)</strong> y <strong>Azul (BB)</strong>.",
-          demo: `<div class="onboarding-demo mono"><span style="color:#ef4444;font-weight:800;">#FF</span><span style="color:#22c55e;font-weight:800;">00</span><span style="color:#38bdf8;font-weight:800;">80</span></div>`
+          subtitulo: "1. Los colores web combinan 3 luces: #RRGGBB",
+          texto: "Cada par hexadecimal controla una luz: <strong>Rojo (RR)</strong>, <strong>Verde (GG)</strong> y <strong>Azul (BB)</strong>. En valores básicos: <code>00</code> = apagado, <code>80</code> = medio y <code>FF</code> = máximo.",
+          demo: `<div class="onboarding-demo mono"><span style="color:#ef4444;font-weight:800;">#FF</span><span style="color:#22c55e;font-weight:800;">80</span><span style="color:#38bdf8;font-weight:800;">00</span></div>`
         },
         {
-          subtitulo: "2. Traduce la consigna a pares Hex",
-          texto: "Verás el valor objetivo de cada canal en <strong>Decimal</strong> o en <strong>Binario de 8 bits</strong>. Recuerda: cada carácter Hex es un bloque de 4 bits (<code>A=10 … F=15</code>).",
-          demo: `<div class="onboarding-demo mono"><code>255₁₀</code> = <code>1111 1111₂</code> = <strong>FF</strong></div>`
+          subtitulo: "2. Progresión paso a paso sin divisiones difíciles",
+          texto: "En nivel <strong>Inicial</strong> eliges directo entre <code>00</code>, <code>80</code> y <code>FF</code>. En <strong>Intermedio y Avanzado</strong> traduces 2 bloques de <strong>4 bits</strong> (ej. <code>1100 0000₂</code> → <code>C0</code>).",
+          demo: `<div class="onboarding-demo mono"><code>1100</code> (12=C) · <code>0000</code> (0) ⇒ <strong>C0</strong></div>`
         },
         {
-          subtitulo: "3. Mezcla en vivo e iguala la muestra",
-          texto: "Selecciona los dígitos hexadecimales alto y bajo de cada canal mirando cómo cambia tu color frente al objetivo, y pulsa <strong>Verificar color</strong>.",
-          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Si te cuesta convertir un byte decimal, divídelo por 16: cociente = primer dígito, resto = segundo.</div>`
+          subtitulo: "3. Mezcla en vivo hasta igualar el color",
+          texto: "Mira cómo cambia la barra de cada canal y <strong>Tu Mezcla Actual</strong> en tiempo real frente al <strong>Color Objetivo</strong>, luego pulsa <strong>Verificar color</strong>.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Si tienes dudas en Avanzado, usa <strong>Ver pista</strong> para ver el primer canal resuelto.</div>`
         }
       ]
     }
@@ -1321,7 +1321,7 @@
   }
 
   /* ========================================================================
-     JUEGO 6: ESTUDIO DE COLOR HEX (#RRGGBB · Hex <-> Decimal <-> Binario)
+     JUEGO 6: ESTUDIO DE COLOR HEX (#RRGGBB · Luz RGB + 4 bits -> Hex)
      ======================================================================== */
   let colorState = {};
 
@@ -1332,13 +1332,12 @@
 
   function generarCanalPorNivel(nivel) {
     if (nivel === "inicial") {
-      const vals = [0x00, 0x33, 0x66, 0x99, 0xCC, 0xFF];
+      const vals = [0x00, 0x80, 0xFF];
       return vals[SN.aleatorioEntre(0, vals.length - 1)];
     }
     if (nivel === "intermedio") {
-      const altos = [0, 1, 2, 4, 6, 8, 10, 12, 14, 15];
-      const hi = altos[SN.aleatorioEntre(0, altos.length - 1)];
-      return hi === 15 ? 255 : hi * 16;
+      const vals = [0x00, 0x40, 0x80, 0xC0, 0xFF];
+      return vals[SN.aleatorioEntre(0, vals.length - 1)];
     }
     const nibs = [0, 3, 5, 8, 10, 12, 15];
     return nibs[SN.aleatorioEntre(0, nibs.length - 1)] * 16 + nibs[SN.aleatorioEntre(0, nibs.length - 1)];
@@ -1349,14 +1348,12 @@
     let r = generarCanalPorNivel(nivel);
     let g = generarCanalPorNivel(nivel);
     let b = generarCanalPorNivel(nivel);
-    if (r === g && g === b) r = r < 128 ? 255 : 0;
-
-    const fuente = nivel === "inicial"
-      ? "decimal"
-      : (Math.random() < 0.5 ? "decimal" : "binario");
+    if (r === g && g === b) {
+      r = r === 0xFF ? 0x00 : 0xFF;
+    }
 
     colorState = {
-      fuente,
+      nivel,
       objetivo: [r, g, b],
       usuarioHex: ["0", "0", "0", "0", "0", "0"],
       resuelto: false,
@@ -1380,31 +1377,76 @@
       { nombre: "Azul (BB)", clave: "B", color: "#38bdf8", hiIdx: 4, loIdx: 5, objVal: st.objetivo[2] }
     ];
 
+    const etiquetaMetaInicial = (val) => {
+      if (val === 0xFF) return "Máximo (255)";
+      if (val === 0x80) return "Medio (128)";
+      return "Apagado (0)";
+    };
+
     const canalesHtml = canalesMeta
       .map((ch) => {
         const hi = st.usuarioHex[ch.hiIdx];
         const lo = st.usuarioHex[ch.loIdx];
-        const usrVal = parseInt(hi + lo, 16);
-        const objTexto = st.fuente === "binario"
-          ? `${SN.aBinario(ch.objVal, 8).slice(0, 4)} ${SN.aBinario(ch.objVal, 8).slice(4)}₂`
-          : `${ch.objVal}₁₀`;
+        const parActual = hi + lo;
+        const usrVal = parseInt(parActual, 16);
+        const pctCanal = Math.round((usrVal / 255) * 100);
+        const bin8 = SN.aBinario(ch.objVal, 8);
+        const objTexto = st.nivel === "inicial"
+          ? etiquetaMetaInicial(ch.objVal)
+          : `${bin8.slice(0, 4)} ${bin8.slice(4)}₂`;
 
-        const optsHi = hexDigs.map((d) => `<option value="${d}" ${hi === d ? "selected" : ""}>${d}</option>`).join("");
-        const optsLo = hexDigs.map((d) => `<option value="${d}" ${lo === d ? "selected" : ""}>${d}</option>`).join("");
+        let controlesHtml = "";
+        if (st.nivel === "inicial") {
+          const opciones = [
+            ["00", "Apagado · 0"],
+            ["80", "Medio · 128"],
+            ["FF", "Máximo · 255"]
+          ];
+          controlesHtml = `
+            <div class="rgb-quick-btns">
+              ${opciones.map(([hexPar, desc]) => `
+                <button type="button" class="rgb-quick-btn ${parActual === hexPar ? "active" : ""}" data-ch-par="${ch.hiIdx}:${hexPar}" ${st.resuelto ? "disabled" : ""}>
+                  <strong>${hexPar}</strong>
+                  <span>${desc}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else if (st.nivel === "intermedio") {
+          const opciones = ["00", "40", "80", "C0", "FF"];
+          controlesHtml = `
+            <div class="rgb-quick-btns">
+              ${opciones.map((hexPar) => `
+                <button type="button" class="rgb-quick-btn ${parActual === hexPar ? "active" : ""}" data-ch-par="${ch.hiIdx}:${hexPar}" ${st.resuelto ? "disabled" : ""}>
+                  <strong>${hexPar}</strong>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          const optsHi = hexDigs.map((d) => `<option value="${d}" ${hi === d ? "selected" : ""}>${d}</option>`).join("");
+          const optsLo = hexDigs.map((d) => `<option value="${d}" ${lo === d ? "selected" : ""}>${d}</option>`).join("");
+          controlesHtml = `
+            <div class="hex-pair-controls">
+              <select class="hex-nibble-select mono" data-ch-idx="${ch.hiIdx}" aria-label="${ch.nombre} dígito alto" ${st.resuelto ? "disabled" : ""}>${optsHi}</select>
+              <select class="hex-nibble-select mono" data-ch-idx="${ch.loIdx}" aria-label="${ch.nombre} dígito bajo" ${st.resuelto ? "disabled" : ""}>${optsLo}</select>
+            </div>
+          `;
+        }
 
         return `
           <div class="rgb-channel-card" style="border-top:3px solid ${ch.color};">
             <div class="rgb-channel-head">
               <strong>${ch.nombre}</strong>
-              <span class="mono" style="font-size:0.88rem;color:var(--primary);font-weight:700;">Meta: ${objTexto}</span>
+              <span class="mono" style="font-size:0.86rem;color:var(--primary);font-weight:700;">Meta: ${objTexto}</span>
             </div>
-            <div class="hex-pair-controls">
-              <select class="hex-nibble-select mono" data-ch-idx="${ch.hiIdx}" aria-label="${ch.nombre} dígito alto" ${st.resuelto ? "disabled" : ""}>${optsHi}</select>
-              <select class="hex-nibble-select mono" data-ch-idx="${ch.loIdx}" aria-label="${ch.nombre} dígito bajo" ${st.resuelto ? "disabled" : ""}>${optsLo}</select>
+            <div class="rgb-bar" aria-hidden="true">
+              <div class="rgb-bar-fill" style="width:${pctCanal}%;background:${ch.color};"></div>
             </div>
+            ${controlesHtml}
             ${mostrarAyudasCanal ? `
               <div class="muted mono" style="font-size:0.78rem;text-align:center;">
-                Tu canal: ${usrVal}₁₀ · ${SN.aBinario(usrVal, 8)}₂
+                Tu canal: 0x${parActual} · ${usrVal}₁₀
               </div>
             ` : ""}
           </div>
@@ -1412,17 +1454,24 @@
       })
       .join("");
 
+    const etiquetaFuente = st.nivel === "inicial"
+      ? "Intensidad RGB (0 · 128 · 255)"
+      : "Binario (2 bloques de 4 bits)";
+    const textoCapsula = st.nivel === "inicial"
+      ? "Elige en cada luz entre <code>00</code> (apagado), <code>80</code> (medio) o <code>FF</code> (máximo) hasta igualar el color."
+      : "Traduce cada bloque de 4 bits (<code>8-4-2-1</code>) a su dígito Hex (<code>A=10 … F=15</code>).";
+
     esc.innerHTML = `
       <div class="panel">
         ${renderGameHud("Estudio de Color Hex")}
 
         <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-          <span><strong>Código #RRGGBB:</strong> Convierte cada canal a 2 dígitos Hexadecimales (<code>A=10 … F=15</code>) y observa la mezcla de luz RGB en vivo.</span>
+          <span><strong>Código #RRGGBB:</strong> ${textoCapsula}</span>
           <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
         </div>
 
         <div class="conversion-route" style="margin:0.65rem 0 0.85rem;">
-          <span class="base-pill base-${st.fuente}"><span class="pill-role">CANALES EN:</span> ${st.fuente === "binario" ? "Binario (8 bits)" : "Decimal (0–255)"}</span>
+          <span class="base-pill base-${st.nivel === "inicial" ? "decimal" : "binario"}"><span class="pill-role">CANALES EN:</span> ${etiquetaFuente}</span>
           <span class="conversion-arrow" aria-hidden="true">➜</span>
           <span class="base-pill base-hex destino"><span class="pill-role">ARMAR COLOR:</span> Hexadecimal #RRGGBB</span>
         </div>
@@ -1449,7 +1498,7 @@
 
         ${st.mostrarPista && !st.resuelto ? `
           <div class="feedback-box info">
-            <strong>Pista para Rojo (${st.objetivo[0]}₁₀):</strong> ${SN.explicarAgrupacionHex(st.objetivo[0], 8)}. Aplica la misma idea a Verde y Azul.
+            <strong>Pista para Rojo:</strong> El canal Rojo vale <strong>0x${SN.aHex(st.objetivo[0]).padStart(2, "0")}</strong> (${SN.explicarAgrupacionHex(st.objetivo[0], 8)}).
           </div>
         ` : ""}
 
@@ -1460,6 +1509,17 @@
     esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
     esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("colorhex", false));
     esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("hex"));
+
+    esc.querySelectorAll("[data-ch-par]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const partes = btn.dataset.chPar.split(":");
+        const hiIdx = Number(partes[0]);
+        const par = partes[1];
+        st.usuarioHex[hiIdx] = par[0];
+        st.usuarioHex[hiIdx + 1] = par[1];
+        renderColorHex();
+      });
+    });
 
     esc.querySelectorAll("[data-ch-idx]").forEach((sel) => {
       sel.addEventListener("change", () => {
@@ -1493,7 +1553,10 @@
         renderColorHex();
 
         const detalle = canalesMeta
-          .map((ch) => `${ch.clave}: <strong>0x${SN.aHex(ch.objVal).padStart(2, "0")}</strong> = ${ch.objVal}₁₀ = <code>${SN.aBinario(ch.objVal, 8)}₂</code>`)
+          .map((ch) => {
+            const b = SN.aBinario(ch.objVal, 8);
+            return `${ch.clave}: <strong>0x${SN.aHex(ch.objVal).padStart(2, "0")}</strong> = ${ch.objVal}₁₀ = <code>${b.slice(0, 4)} ${b.slice(4)}₂</code>`;
+          })
           .join(" · ");
 
         const fb = document.getElementById("color-feedback");
