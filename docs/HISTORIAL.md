@@ -2,6 +2,11 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.5` — Proyección a Pantalla Completa IEEE-754 y Corrección de Colisión CSS `.seg-e`
+- Convertido el **Modo Proyección** de la Presentación Visual de Clase IEEE-754 ([ieee754.js](../js/ieee754.js), [app.js](../js/app.js), [css/styles.css](../css/styles.css)) en una proyección real a **pantalla completa (`100vw × 100vh`)** con solicitud de fullscreen nativo del navegador, diagramas SVG y tipografía escalados para proyector de aula, selector rápido de tema (`☀ / ☾`) dentro de la proyección y atajos de teclado (`←` / `→` / `RePág` / `AvPág` / `Esc`).
+- Corregida la colisión CSS de `.seg-e` (usada previamente por el display de 7 segmentos BCD con `width: 7px; height: 34px;`) renombrando los segmentos del registro visual IEEE-754 a `.ieee-reg-s`, `.ieee-reg-e` y `.ieee-reg-m` con `white-space: nowrap`, evitando que los bits verdes del exponente (`11111111`) se apilaran verticalmente en las láminas 4, 6 y 8.
+- Actualizada la versión a **`0.2.5`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.2.4` — Ajuste de Diseño en Simulador de Resta Binaria (Paso 1 y Paso 2 en 1 Línea)
 - Ajustada la grilla del simulador paso a paso de resta binaria ([laboratorio.js](../js/laboratorio.js), [css/styles.css](../css/styles.css)) mediante `.comp-sim-steps` (`repeat(2, minmax(0, 1fr))`) para distribuir el ancho disponible equitativamente entre **Paso 1** y **Paso 2**, manteniendo las tiras de 8 bits de `A`, `B`, `C1(B)` y `C2(B)` en una sola línea en escritorio (con apilamiento limpio en pantallas `≤ 820px`).
 - Actualizada la versión a **`0.2.4`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).

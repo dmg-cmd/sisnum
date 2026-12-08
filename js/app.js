@@ -69,6 +69,9 @@
     if (vista !== "aula" && SN.Aula) {
       SN.Aula.detenerPolling();
     }
+    if (vista !== "ieee754" && SN.IEEE754 && SN.IEEE754.salirProyeccion) {
+      SN.IEEE754.salirProyeccion();
+    }
 
     if (vista === "inicio") {
       SN.Diagnostico.renderInicio();

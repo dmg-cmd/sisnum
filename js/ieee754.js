@@ -13,6 +13,7 @@
   let mensajeError = "";
   let diapositivaActiva = 0;
   let modoProyeccion = false;
+  let fullscreenPropio = false;
   let ejerciciosResueltos = { ej1: false, ej2: false };
   let tecladoRegistrado = false;
 
@@ -53,12 +54,31 @@
     }
   }
 
+  function establecerModoProyeccion(activo, intentarFullscreen) {
+    modoProyeccion = Boolean(activo);
+    document.body.classList.toggle("ieee-proyeccion-open", modoProyeccion);
+    if (modoProyeccion && intentarFullscreen) {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        fullscreenPropio = true;
+        document.documentElement.requestFullscreen().catch(() => {
+          fullscreenPropio = false;
+        });
+      }
+    } else if (!modoProyeccion) {
+      if (fullscreenPropio && document.fullscreenElement && document.exitFullscreen) {
+        fullscreenPropio = false;
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    renderIEEE754();
+  }
+
   function renderRegistroVisual(s, e, m) {
     return `
       <div class="ieee-reg-visual mono">
-        <span class="ieee-reg-seg seg-s" title="Signo (1 bit)">${s}</span>
-        <span class="ieee-reg-seg seg-e" title="Exponente (8 bits)">${e}</span>
-        <span class="ieee-reg-seg seg-m" title="Mantisa (23 bits)">${m}</span>
+        <span class="ieee-reg-seg ieee-reg-s" title="Signo (1 bit)">${s}</span>
+        <span class="ieee-reg-seg ieee-reg-e" title="Exponente (8 bits)">${e}</span>
+        <span class="ieee-reg-seg ieee-reg-m" title="Mantisa (23 bits)">${m}</span>
       </div>
     `;
   }
@@ -792,7 +812,8 @@
             <span class="muted" style="font-size:0.86rem;">Material de clase (Sistemas Digitales) ilustrado con diagramas e interactivo · Lámina <strong>${diapositivaActiva + 1} de ${LAMINAS_CLASE.length}</strong></span>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="ieee-btn-proyeccion">${modoProyeccion ? "✕ Salir Proyección" : "🖥 Modo Proyección"}</button>
+            ${modoProyeccion ? `<button type="button" class="icon-btn" id="ieee-proy-tema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">☀ / ☾</button>` : ""}
+            <button type="button" class="btn ${modoProyeccion ? "btn-danger" : "btn-secondary"} btn-sm" id="ieee-btn-proyeccion">${modoProyeccion ? "✕ Salir proyección (Esc)" : "🖥 Proyectar pantalla completa"}</button>
             <button type="button" class="btn btn-primary btn-sm" id="ieee-btn-ir-juego">Practicar en Desafío IEEE-754 →</button>
           </div>
         </div>
@@ -953,6 +974,7 @@
 
     cont.querySelector("#ieee-btn-teoria").addEventListener("click", () => SN.Teoria.abrirCapsula("ieee754"));
     cont.querySelector("#ieee-btn-ir-juego").addEventListener("click", () => {
+      if (modoProyeccion) establecerModoProyeccion(false, false);
       SN.navegar("juegos");
       if (SN.Juegos && SN.Juegos.lanzarJuego) {
         SN.Juegos.lanzarJuego("ieee754");
@@ -982,21 +1004,35 @@
     });
 
     cont.querySelector("#ieee-btn-proyeccion").addEventListener("click", () => {
-      modoProyeccion = !modoProyeccion;
-      renderIEEE754();
+      establecerModoProyeccion(!modoProyeccion, true);
     });
+
+    const btnProyTema = cont.querySelector("#ieee-proy-tema");
+    if (btnProyTema) {
+      btnProyTema.addEventListener("click", () => {
+        SN.estado.tema = SN.estado.tema === "dark" ? "light" : "dark";
+        SN.guardarEstado();
+        document.documentElement.setAttribute("data-theme", SN.estado.tema);
+      });
+    }
 
     cont.querySelectorAll("[data-slide-bin]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const res = SN.ieee754ParsearBinario(btn.dataset.slideBin);
-        if (res.ok) cargarEnConversor(res.u32, undefined, true);
+        if (res.ok) {
+          if (modoProyeccion) establecerModoProyeccion(false, false);
+          cargarEnConversor(res.u32, undefined, true);
+        }
       });
     });
 
     cont.querySelectorAll("[data-slide-dec]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const res = SN.ieee754ParsearDecimal(btn.dataset.slideDec);
-        if (res.ok) cargarEnConversor(res.u32, btn.dataset.slideDec, true);
+        if (res.ok) {
+          if (modoProyeccion) establecerModoProyeccion(false, false);
+          cargarEnConversor(res.u32, btn.dataset.slideDec, true);
+        }
       });
     });
 
@@ -1015,12 +1051,23 @@
         if (!vista || !vista.classList.contains("active")) return;
         const tag = (document.activeElement && document.activeElement.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        if (e.key === "ArrowRight" && diapositivaActiva < LAMINAS_CLASE.length - 1) {
+        if (e.key === "Escape" && modoProyeccion) {
+          establecerModoProyeccion(false, false);
+          return;
+        }
+        if ((e.key === "ArrowRight" || e.key === "PageDown") && diapositivaActiva < LAMINAS_CLASE.length - 1) {
           diapositivaActiva++;
           renderIEEE754();
-        } else if (e.key === "ArrowLeft" && diapositivaActiva > 0) {
+        } else if ((e.key === "ArrowLeft" || e.key === "PageUp") && diapositivaActiva > 0) {
           diapositivaActiva--;
           renderIEEE754();
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        if (fullscreenPropio && !document.fullscreenElement && modoProyeccion) {
+          fullscreenPropio = false;
+          establecerModoProyeccion(false, false);
         }
       });
     }
@@ -1039,8 +1086,13 @@
     }, 40);
   }
 
+  function salirProyeccion() {
+    if (modoProyeccion) establecerModoProyeccion(false, false);
+  }
+
   window.SisteNume.IEEE754 = {
     renderIEEE754,
-    abrirPresentacionClase
+    abrirPresentacionClase,
+    salirProyeccion
   };
 })();
