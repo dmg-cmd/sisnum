@@ -2,6 +2,26 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.3` — Presentación Visual Interactiva de Clase IEEE-754 (Diagramas SVG y Ejemplos de Aula)
+- Incorporada dentro de la pestaña **IEEE-754** ([ieee754.js](../js/ieee754.js), [css/styles.css](../css/styles.css)) una **Presentación Visual Interactiva de Clase de 8 láminas** basada en [NORMA_IEEE_754_1.pptx](./NORMA_IEEE_754_1.pptx) (*Sistemas Digitales · Clase N.º 6*), con diagramas SVG vectoriales adaptados a tema oscuro/claro, Modo Proyección (`🖥 Modo Proyección`) y navegación por teclado (`←` / `→`):
+  1. Historia de la norma (1985) y evolución de la FPU en hardware (`8087` a `80486+`).
+  2. Comparativa visual de formatos (**Simple 32b**, **Doble 64b**, **Extendida ≥80b** y **Cuádruple 128b**).
+  3. Recta numérica IEEE-754 de valores especiales (`±0`, `±Infinity` y **Subnormales**).
+  4. Árbol de decisión **QNaN** (MSB mantisa = `1`) vs. **SNaN** (MSB mantisa = `0`).
+  5. Escalera visual de fracciones binarias, el `1.` implícito y fórmulas de Simple y Doble precisión.
+  6. Registros visuales de los 3 ejemplos de clase (Normalizado N.º 1, N.º 2 `−23040` y Subnormal) con carga en 1 clic al conversor.
+  7. Gráfico de densidad/ULP (~7 dígitos significativos) y truncamiento binario de `0.1₁₀`.
+  8. Flujo de conversión en 4 pasos y los 2 ejercicios de clase (`−0.21875` y `347.625`) con botón **Mostrar / Ocultar solución**.
+- Añadida barra de acceso rápido **Ejemplos de clase (PPTX)** sobre el conversor IEEE-754 y enriquecida la **Mini-Guía** ([teoria.js](../js/teoria.js)) con tabla de formatos, distinción `QNaN`/`SNaN` y botón directo a la presentación visual.
+- Actualizada la versión a **`0.2.3`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), preservando intacto [NORMA_IEEE_754_1.pptx](./NORMA_IEEE_754_1.pptx) y recompilado [SisteNume.exe](../SisteNume.exe).
+
+## `0.2.2` — Notación de Punto Flotante IEEE-754 (Conversor de 32 bits, Explicación y Juego #11)
+- Implementado motor exacto **IEEE-754 de precisión simple (32 bits)** en [core.js](../js/core.js) usando `DataView` y aritmética `BigInt`: `ieee754DesdeFloat()`, `ieee754AFloat()`, `ieee754ExactoDecimal()`, `ieee754ErrorConversion()`, `ieee754Descomponer()`, `ieee754ParsearDecimal()`, `ieee754ParsearBinario()`, `ieee754ParsearHex()`, `ieee754PasoExponente()` y `ieee754PasoMantisa()`.
+- Creado el módulo interactivo [ieee754.js](../js/ieee754.js) y la pestaña **IEEE-754** en [index.html](../index.html) / [app.js](../js/app.js): control clicable de los 32 bits separados en Signo (1), Exponente (8) y Mantisa (23), botones rápidos de paso (`±1` de exponente / `±1 ULP` de mantisa), entradas editables en Decimal, Binario y Hexadecimal, cálculo exacto del **valor realmente almacenado** y del **error de conversión**, fórmula evaluada en vivo, desglose paso a paso y explicación integrada.
+- Añadida la cápsula modal `CAPSULAS.ieee754` y la sección explicativa completa en la **Mini-Guía** ([teoria.js](../js/teoria.js)) con ejemplo resuelto de `−12.625₁₀`, explicación del error binario de `0.1₁₀` y tabla de casos especiales (`±0`, subnormales, `±Infinity`, `NaN`).
+- Implementado el **11. Desafío IEEE-754** ([juegos.js](../js/juegos.js), [index.html](../index.html), [css/styles.css](../css/styles.css)) adaptado por nivel (incluyendo casos especiales en Avanzado), onboarding de 3 pasos y estilos para Modo Pizarrón y móviles.
+- Añadido `js\ieee754.js` en [build_exe.ps1](../desktop/build_exe.ps1), sincronizada la versión a **`0.2.2`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.2.1` — Resta Binaria por Complemento a 1 y a 2 (Guía, Simulador y Juego #10)
 - Implementado motor numérico de complementos en [core.js](../js/core.js): `complementoA1()`, `complementoA2()`, `calcularAcarreosSumaBin()` y `restarPorComplemento()` con manejo exacto de resultados positivos, negativos, acarreo circular en C1, doble cero (`-0`) y resta con sustraendo cero.
 - Añadida explicación teórica completa en [teoria.js](../js/teoria.js): cápsula modal `CAPSULAS.complementos` y nueva sección en la **Mini-Guía** con pasos numerados para Complemento a 1 y a 2, atajo del primer `1` desde la derecha, dos ejemplos resueltos (`11 − 6 = +5` y `5 − 9 = −4`) y tabla comparativa **C1 vs. C2** con acceso directo al simulador y al juego.

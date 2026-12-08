@@ -1,8 +1,8 @@
 # SisteNume
 
-**Versión actual:** `0.2.1`
+**Versión actual:** `0.2.3`
 
-Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (offline, sin instalación y sin anuncios) para aprender y practicar los sistemas de numeración **Decimal, Binario, BCD (8421), Octal y Hexadecimal** en computadoras, tablets, teléfonos y proyectores de aula.
+Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (offline, sin instalación y sin anuncios) para aprender y practicar los sistemas de numeración **Decimal, Binario, BCD (8421), Octal, Hexadecimal e IEEE-754 (32 bits)** en computadoras, tablets, teléfonos y proyectores de aula.
 
 ## Acceso directo para alumnos (Web)
 
@@ -21,7 +21,8 @@ Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (of
 - **Tutorial Inicial por cada sistema de numeración (salteable):** recorrido rápido por Decimal, Binario, BCD (8421), Octal y Hexadecimal antes de empezar.
 - **Diagnóstico inicial y prueba dinámica de nivelación (5 preguntas):** ajusta automáticamente la cantidad de bits, los displays BCD y las ayudas visuales (`Completo / Parcial / Experto`).
 - **Laboratorio Interactivo:** interruptores de bits (`MSB → LSB`), conversión en vivo entre los 5 sistemas, validación pedagógica detallada por carácter ilegal, agrupadores de 3 bits (Octal) y 4 bits (Hex), comparador **Binario puro vs. BCD** con displays virtuales de 7 segmentos y **simulador paso a paso de resta binaria por Complemento a 1 y a 2**.
-- **10 Minijuegos adaptados al nivel** (en **Modo Zen**, **Modo Práctica** o **Modo Arcade**), cada uno con onboarding interactivo de 3 pasos y botón **`❓ ¿Cómo funciona?`**:
+- **Conversor e Inspector IEEE-754 (32 bits):** herramienta interactiva para punto flotante de precisión simple (`Signo + Exponente con sesgo 127 + Mantisa`) con control bit a bit, pasos `±1` de exponente y ULP, comparación exacta entre valor ingresado vs. valor almacenado real, cálculo del error de conversión, desglose paso a paso y **Presentación Visual Interactiva de Clase (8 láminas con diagramas SVG)** basada en el material docente (`docs/NORMA_IEEE_754_1.pptx`), con Modo Proyección y ejercicios resueltos en vivo.
+- **11 Minijuegos adaptados al nivel** (en **Modo Zen**, **Modo Práctica** o **Modo Arcade**), cada uno con onboarding interactivo de 3 pasos y botón **`❓ ¿Cómo funciona?`**:
   1. **Cascada de Bits** (Decimal / Octal / Hex → Binario).
   2. **Relojero BCD** (displays de 7 segmentos apagados hasta probar y alerta de códigos prohibidos `1010–1111`).
   3. **El Impostor Numérico** (caza la tarjeta falsa o con error conceptual entre los 5 sistemas).
@@ -32,13 +33,15 @@ Aplicación didáctica e interactiva **100% HTML5 / CSS3 / JavaScript puro** (of
   8. **Sumador de Bits** (suma binaria columna por columna con borrador de acarreo / *carry*).
   9. **Descifrador ASCII / Hex** (traducción de mensajes secretos en bytes Hex o Binario a texto A–Z).
   10. **Restador por Complemento** (resta binaria convirtiendo el sustraendo a Complemento a 1 o a 2, suma con acarreos e interpretación del carry final).
+  11. **Desafío IEEE-754** (codificación en 32 bits ajustando Signo, Exponente con sesgo 127 y Mantisa, más casos especiales `±0`, `±Infinity` y `NaN`).
 - **Modo Aula LAN (en `SisteNume.exe`):** competencia en vivo por Wi-Fi con Código QR HD offline, modo Anónimo o Examen con planillas `.xlsx`/`.csv` y exportación de estadísticas en Excel.
-- **Micro-teoría integrada y Mini-Guía:** cápsulas breves durante el juego, tabla de equivalencias `0–15` y guía paso a paso de **resta binaria por Complemento a 1 y a 2** con ejemplos resueltos.
+- **Micro-teoría integrada y Mini-Guía:** cápsulas breves durante el juego, tabla de equivalencias `0–15`, guía de **resta binaria por Complemento a 1 y a 2** y guía de **punto flotante IEEE-754 (32 bits)** con ejemplo resuelto.
 
 ## Documentación del Proyecto
 
 - [Investigación de mercado, análisis de quejas y planificación](./INVESTIGACION_Y_PLAN.md)
 - [Resumen y análisis FODA](./docs/SisteNume_Resumen_FODA.md)
+- [Presentación base de clase IEEE-754 (PPTX)](./docs/NORMA_IEEE_754_1.pptx)
 - [Historial de versiones](./docs/HISTORIAL.md)
 
 ## Apoyo al Proyecto

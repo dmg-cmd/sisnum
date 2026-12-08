@@ -74,6 +74,24 @@
         </div>
         <p class="muted" style="margin:0;font-size:0.88rem;"><strong>¿Por qué las CPU modernas usan C2?</strong> Porque tiene un único cero (<code>0000₂</code>) y resuelve cualquier resta en una sola suma sin acarreo circular.</p>
       `
+    },
+    ieee754: {
+      titulo: "Notación de Punto Flotante IEEE-754 (32 bits)",
+      html: `
+        <p>El estándar <strong>IEEE-754 de precisión simple</strong> representa números reales (con parte fraccionaria, muy grandes o muy pequeños) usando exactamente <strong>32 bits</strong> divididos en tres campos:</p>
+        <div class="theory-capsule">
+          <strong>1) Signo (1 bit · bit 31):</strong> <code>0</code> = positivo (<code>+</code>), <code>1</code> = negativo (<code>−</code>).<br/>
+          <strong>2) Exponente (8 bits · sesgo 127):</strong> almacena <code>E = exponente_real + 127</code> para cubrir potencias negativas y positivas sin otro bit de signo.<br/>
+          <strong>3) Mantisa / Fracción (23 bits):</strong> parte fraccionaria binaria. En números normalizados lleva un <strong><code>1.</code> implícito</strong> delante (24 bits efectivos de precisión).
+        </div>
+        <div class="theory-capsule">
+          <strong>Fórmula general (normalizados, <code>1 ≤ E ≤ 254</code>):</strong><br/>
+          <code>(−1)^S × 2^(E − 127) × (1 + Mantisa)</code><br/>
+          • Si <strong><code>E = 0</code></strong>: representa <code>±0</code> (si Mantisa = 0) o <strong>números subnormales</strong> (<code>0.</code> implícito y exponente fijo <code>2⁻¹²⁶</code>).<br/>
+          • Si <strong><code>E = 255</code></strong>: representa <code>±Infinity</code> (si Mantisa = 0) o <code>NaN</code> (<strong>QNaN</strong> si el primer bit de Mantisa es <code>1</code> = indeterminado; <strong>SNaN</strong> si es <code>0</code> = operación no válida).
+        </div>
+        <p class="muted" style="margin:0;font-size:0.88rem;"><strong>Formatos del estándar:</strong> Simple (32 bits: <code>1+8+23</code>) y Doble (64 bits: <code>1+11+52</code>, sesgo 1023). <strong>¿Por qué <code>0.1</code> tiene error?</strong> En base 2 es periódico infinito (<code>0.000110011...₂</code>) y se redondea a <code>0.100000001490116119384765625</code>.</p>
+      `
     }
   };
 
@@ -481,6 +499,106 @@
           </table>
         </div>
       </section>
+
+      <section class="panel" id="guia-ieee754">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin-bottom:0.25rem;">Notación de Punto Flotante IEEE-754 (32 bits — Precisión Simple)</h3>
+            <p class="muted" style="margin:0;">Es la notación científica binaria estándar que usan computadoras, GPUs y lenguajes de programación para representar números con decimales.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-guia-ir-presentacion-ieee">📘 Abrir Presentación Visual de Clase</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-guia-ir-ieee">Abrir Conversor IEEE-754</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-guia-ir-juego-ieee">Practicar en Desafío IEEE-754</button>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <article class="sys-tut-card">
+            <h4 style="margin-top:0;">Estructura de los 32 bits (<code>1 + 8 + 23</code>)</h4>
+            <ol style="margin:0.4rem 0 0;padding-left:1.25rem;display:grid;gap:0.35rem;">
+              <li><strong>Signo (1 bit):</strong> <code>0</code> indica positivo (<code>+</code>) y <code>1</code> indica negativo (<code>−</code>).</li>
+              <li><strong>Exponente con sesgo 127 (8 bits):</strong> almacena <code>E = exponente_real + 127</code> (rango normalizado <code>1..254</code>, que equivale a <code>2⁻¹²⁶ .. 2¹²⁷</code>).</li>
+              <li><strong>Mantisa o Fracción (23 bits):</strong> guarda los bits a la derecha del punto binario. Como todo binario normalizado empieza por <code>1.xxxx₂</code>, ese <strong><code>1.</code> inicial es implícito</strong> y no gasta bit.</li>
+              <li><strong>Fórmula:</strong> <code>Valor = (−1)^S × 2^(E − 127) × (1 + Mantisa)</code>.</li>
+            </ol>
+          </article>
+
+          <article class="sys-tut-card">
+            <h4 style="margin-top:0;">Ejemplo paso a paso: <code>−12.625₁₀</code> → IEEE-754</h4>
+            <ol style="margin:0.4rem 0 0;padding-left:1.25rem;display:grid;gap:0.35rem;">
+              <li><strong>Signo:</strong> es negativo ⇒ <code>S = <strong>1</strong></code>.</li>
+              <li><strong>Binario puro:</strong> <code>12 = 1100₂</code> y <code>0.625 = 0.5 + 0.125 = .101₂</code> ⇒ <code>1100.101₂</code>.</li>
+              <li><strong>Normalizar:</strong> corremos la coma 3 lugares a la izquierda: <code>1.100101₂ × 2³</code>.</li>
+              <li><strong>Exponente:</strong> <code>3 + 127 = 130₁₀ = <strong>10000010₂</strong></code>.</li>
+              <li><strong>Mantisa (23 bits):</strong> tomamos lo que sigue al <code>1.</code> y completamos con ceros: <code><strong>10010100000000000000000</strong></code>.</li>
+              <li><strong>Resultado:</strong> <code>1 10000010 10010100000000000000000₂</code> = <code><strong>0xC14A0000</strong></code>.</li>
+            </ol>
+            <p class="muted" style="margin:0.55rem 0 0;font-size:0.84rem;"><strong>Nota sobre <code>0.1₁₀</code>:</strong> en binario es <code>0.0001100110011...₂</code> (infinito), por lo que en 32 bits se redondea a <code>0.100000001490116119384765625</code>.</p>
+          </article>
+        </div>
+
+        <h4 style="margin:1.1rem 0 0.5rem;">Casos especiales del Exponente (<code>E</code>)</h4>
+        <div style="overflow-x:auto;">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Exponente (8 bits)</th>
+                <th>Mantisa (23 bits)</th>
+                <th>Significado en IEEE-754</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>E = 0</code> (<code>00000000</code>)</td>
+                <td><code>M = 0</code></td>
+                <td><strong>Cero con signo:</strong> <code>+0</code> (si S=0) o <code>−0</code> (si S=1)</td>
+              </tr>
+              <tr>
+                <td><code>E = 0</code> (<code>00000000</code>)</td>
+                <td><code>M ≠ 0</code></td>
+                <td><strong>Número subnormal:</strong> sin <code>1.</code> implícito (<code>0.M × 2⁻¹²⁶</code>) para acercarse más al cero</td>
+              </tr>
+              <tr>
+                <td><code>1 ≤ E ≤ 254</code></td>
+                <td>Cualquiera</td>
+                <td><strong>Número normalizado:</strong> <code>(−1)^S × 1.M₂ × 2^(E − 127)</code></td>
+              </tr>
+              <tr>
+                <td><code>E = 255</code> (<code>11111111</code>)</td>
+                <td><code>M = 0</code></td>
+                <td><strong>Infinito:</strong> <code>+Infinity</code> (S=0) o <code>−Infinity</code> (S=1)</td>
+              </tr>
+              <tr>
+                <td><code>E = 255</code> (<code>11111111</code>)</td>
+                <td><code>M ≠ 0</code></td>
+                <td><strong>NaN (Not a Number):</strong> <strong>QNaN</strong> si el MSB de M es <code>1</code> (indeterminado, ej. <code>0/0</code>) · <strong>SNaN</strong> si es <code>0</code> (operación no válida)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:1.1rem 0 0.5rem;">Formatos del estándar IEEE-754</h4>
+        <div style="overflow-x:auto;">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Precisión</th>
+                <th>Bytes / Bits</th>
+                <th>Signo</th>
+                <th>Exponente</th>
+                <th>Mantisa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Simple (<code>float</code>)</strong></td><td>4 B / 32 bits</td><td>1 bit</td><td>8 bits (sesgo 127)</td><td>23 bits</td></tr>
+              <tr><td><strong>Doble (<code>double</code>)</strong></td><td>8 B / 64 bits</td><td>1 bit</td><td>11 bits (sesgo 1023)</td><td>52 bits</td></tr>
+              <tr><td><strong>Extendida (<code>long double</code>)</strong></td><td>≥ 10 B / ≥ 80 bits</td><td>1 bit</td><td>≥ 15 bits</td><td>≥ 64 bits</td></tr>
+              <tr><td><strong>Cuádruple</strong></td><td>16 B / 128 bits</td><td>1 bit</td><td>15 bits (sesgo 16383)</td><td>112 bits</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     `;
 
     const btnTut = cont.querySelector("#btn-guia-abrir-tut");
@@ -505,6 +623,31 @@
         window.SisteNume.navegar("juegos");
         if (window.SisteNume.Juegos && window.SisteNume.Juegos.lanzarJuego) {
           window.SisteNume.Juegos.lanzarJuego("restador");
+        }
+      });
+    }
+
+    const btnIrPresIeee = cont.querySelector("#btn-guia-ir-presentacion-ieee");
+    if (btnIrPresIeee) {
+      btnIrPresIeee.addEventListener("click", () => {
+        window.SisteNume.navegar("ieee754");
+        if (window.SisteNume.IEEE754 && window.SisteNume.IEEE754.abrirPresentacionClase) {
+          window.SisteNume.IEEE754.abrirPresentacionClase(0);
+        }
+      });
+    }
+
+    const btnIrIeee = cont.querySelector("#btn-guia-ir-ieee");
+    if (btnIrIeee) {
+      btnIrIeee.addEventListener("click", () => window.SisteNume.navegar("ieee754"));
+    }
+
+    const btnIrJuegoIeee = cont.querySelector("#btn-guia-ir-juego-ieee");
+    if (btnIrJuegoIeee) {
+      btnIrJuegoIeee.addEventListener("click", () => {
+        window.SisteNume.navegar("juegos");
+        if (window.SisteNume.Juegos && window.SisteNume.Juegos.lanzarJuego) {
+          window.SisteNume.Juegos.lanzarJuego("ieee754");
         }
       });
     }

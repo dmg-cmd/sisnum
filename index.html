@@ -6,7 +6,7 @@
   <title>SisteNume — Aprende Sistemas de Numeración Jugando</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/icon-512.png" />
-  <link rel="stylesheet" href="css/styles.css?v=0.2.1" />
+  <link rel="stylesheet" href="css/styles.css?v=0.2.3" />
 </head>
 <body>
   <!-- Barra de navegación superior -->
@@ -14,14 +14,15 @@
     <div class="topbar-brand">
       <img class="brand-logo" src="assets/favicon.png" alt="Logo SisteNume" width="40" height="40" />
       <div>
-        <h1 class="brand-title">SisteNume <span class="brand-version">v0.2.1</span></h1>
-        <span class="brand-subtitle">Decimal · Binario · BCD · Octal · Hex</span>
+        <h1 class="brand-title">SisteNume <span class="brand-version">v0.2.3</span></h1>
+        <span class="brand-subtitle">Decimal · Binario · BCD · Octal · Hex · IEEE-754</span>
       </div>
     </div>
 
     <nav class="topbar-nav" id="main-nav" aria-label="Navegación principal">
       <button class="nav-btn" data-view="inicio" id="nav-inicio">Inicio</button>
       <button class="nav-btn" data-view="laboratorio" id="nav-laboratorio">Laboratorio</button>
+      <button class="nav-btn" data-view="ieee754" id="nav-ieee754">IEEE-754</button>
       <button class="nav-btn" data-view="juegos" id="nav-juegos">Juegos</button>
       <button class="nav-btn" data-view="aula" id="nav-aula">Aula LAN</button>
       <button class="nav-btn" data-view="teoria" id="nav-teoria">Mini-Guía</button>
@@ -191,11 +192,32 @@
               <button class="btn btn-primary" data-launch="restador">Jugar</button>
             </div>
           </article>
+
+          <article class="game-card">
+            <div class="game-card-tag tag-mix">IEEE-754 · 32 bits</div>
+            <h3>11. Desafío IEEE-754</h3>
+            <p>Construye números reales en precisión simple IEEE-754 ajustando Signo, Exponente (sesgo 127) y Mantisa, o arma casos especiales (±∞, NaN).</p>
+            <div class="game-card-footer">
+              <span class="best-score" id="best-ieee754">Récord: 0 pts</span>
+              <button class="btn btn-primary" data-launch="ieee754">Jugar</button>
+            </div>
+          </article>
         </div>
       </div>
 
       <!-- Escenario activo del juego -->
       <div id="juego-escenario" class="hidden"></div>
+    </section>
+
+    <!-- VISTA 3B: CONVERSOR E INSPECTOR IEEE-754 -->
+    <section class="view" id="view-ieee754" aria-labelledby="ieee-titulo">
+      <div class="view-header">
+        <div>
+          <h2 id="ieee-titulo">Conversor e Inspector IEEE-754 (32 bits)</h2>
+          <p class="muted">Explora punto flotante de precisión simple: alterna cada bit, compara valor ingresado vs. almacenado real y mide el error de conversión.</p>
+        </div>
+      </div>
+      <div id="ieee754-contenido"></div>
     </section>
 
     <!-- VISTA 4: COMPETENCIA EN AULA LAN -->
@@ -236,7 +258,7 @@
   </div>
 
   <footer class="app-footer">
-    <span>SisteNume v0.2.1 — Aplicación didáctica 100% HTML/CSS/JS offline · Sin anuncios</span>
+    <span>SisteNume v0.2.3 — Aplicación didáctica 100% HTML/CSS/JS offline · Sin anuncios</span>
     <div class="footer-actions">
       <a class="link-btn link-cafe" href="https://ko-fi.com/dmg1552" target="_blank" rel="noopener noreferrer" title="Apoyar el proyecto en Ko-fi">☕ Convídame un café</a>
       <button class="link-btn" id="btn-rehacer-diagnostico">Cambiar nivel / Repetir nivelación</button>
@@ -244,13 +266,14 @@
   </footer>
 
   <!-- Scripts ordenados (compatibles con apertura directa file:// sin servidor) -->
-  <script src="js/core.js?v=0.2.1"></script>
-  <script src="js/teoria.js?v=0.2.1"></script>
+  <script src="js/core.js?v=0.2.2"></script>
+  <script src="js/teoria.js?v=0.2.3"></script>
   <script src="js/diagnostico.js"></script>
-  <script src="js/laboratorio.js?v=0.2.1"></script>
-  <script src="js/juegos.js?v=0.2.1"></script>
+  <script src="js/laboratorio.js?v=0.2.2"></script>
+  <script src="js/ieee754.js?v=0.2.3"></script>
+  <script src="js/juegos.js?v=0.2.2"></script>
   <script src="js/qr.js"></script>
-  <script src="js/aula.js?v=0.2.1"></script>
-  <script src="js/app.js"></script>
+  <script src="js/aula.js?v=0.2.2"></script>
+  <script src="js/app.js?v=0.2.2"></script>
 </body>
 </html>

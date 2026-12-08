@@ -215,6 +215,26 @@
           demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> Puedes alternar entre <em>Mixto</em>, <em>Solo C1</em> o <em>Solo C2</em> cuando quieras.</div>`
         }
       ]
+    },
+    ieee754: {
+      titulo: "¿Cómo funciona Desafío IEEE-754?",
+      pasos: [
+        {
+          subtitulo: "1. Signo (1 bit) y Exponente con sesgo 127 (8 bits)",
+          texto: "Pon <code>0</code> en Signo para positivo o <code>1</code> para negativo. En el Exponente de 8 bits guarda <code>E = exponente_real + 127</code>.",
+          demo: `<div class="onboarding-demo mono"><code>2⁰</code> → <code>127</code> (<code>01111111₂</code>) · <code>2³</code> → <code>130</code> (<code>10000010₂</code>)</div>`
+        },
+        {
+          subtitulo: "2. Mantisa con '1.' implícito",
+          texto: "Normaliza el número a <code>1.xxxx₂ × 2^e</code> y coloca los bits después de la coma en la <strong>Mantisa</strong> (pesos <code>0.5 · 0.25 · 0.125...</code>).",
+          demo: `<div class="onboarding-demo mono"><code>−12.625</code> = <code>−1.100101₂ × 2³</code> → Mantisa: <code>100101...</code></div>`
+        },
+        {
+          subtitulo: "3. Casos especiales (en nivel Avanzado)",
+          texto: "Recuerda los patrones reservados: <code>E = 0, M = 0</code> es <code>±0</code>; <code>E = 255, M = 0</code> es <code>±Infinity</code>; y <code>E = 255, M ≠ 0</code> es <code>NaN</code>.",
+          demo: `<div class="onboarding-demo">💡 <strong>Tip:</strong> En <em>Ayudas: Completo</em> verás en vivo el valor de <code>E</code> y <code>E − 127</code>.</div>`
+        }
+      ]
     }
   };
 
@@ -338,7 +358,8 @@
       ["best-campana", "campana"],
       ["best-sumador", "sumador"],
       ["best-ascii", "ascii"],
-      ["best-restador", "restador"]
+      ["best-restador", "restador"],
+      ["best-ieee754", "ieee754"]
     ];
     mapa.forEach(([elId, clave]) => {
       const el = document.getElementById(elId);
@@ -399,6 +420,7 @@
     else if (tipo === "sumador") iniciarSumador();
     else if (tipo === "ascii") iniciarAscii();
     else if (tipo === "restador") iniciarRestador();
+    else if (tipo === "ieee754") iniciarIEEE754();
 
     if (!SN.estado.tutorialesJuegos || !SN.estado.tutorialesJuegos[tipo]) {
       abrirOnboardingJuego(tipo, true);
@@ -2911,6 +2933,257 @@
     }
   }
 
+  /* ========================================================================
+     JUEGO 11: DESAFÍO IEEE-754 (Precisión Simple 32 bits)
+     ======================================================================== */
+  const IEEE_POOL_INICIAL = [1, -1, 2, -2, 4, -4, 0.5, -0.5, 1.5, -1.5, 3, -3, 2.5, 0.25, 6];
+  const IEEE_POOL_INTERMEDIO = [-12.625, 0.15625, 5.75, -9.5, 0.375, -0.125, 13.25, 7.5, -3.25, 10.5, 0.625, 11.25, -6.75];
+  const IEEE_ESPECIALES_AVANZADO = [
+    { etiqueta: "+Infinity (+∞)", tipoEspecial: "+inf", u32: 0x7F800000 },
+    { etiqueta: "−Infinity (−∞)", tipoEspecial: "-inf", u32: 0xFF800000 },
+    { etiqueta: "NaN (No es un número)", tipoEspecial: "nan", u32: 0x7FC00000 },
+    { etiqueta: "−0 (Cero negativo)", tipoEspecial: "-0", u32: 0x80000000 },
+    { etiqueta: "+0 (Cero positivo)", tipoEspecial: "+0", u32: 0x00000000 }
+  ];
+
+  let ieeeJuegoState = {};
+
+  function iniciarIEEE754() {
+    iniciarTimerArcade(() => mostrarFinArcade("Desafío IEEE-754"));
+    nuevaRondaIEEE754();
+  }
+
+  function nuevaRondaIEEE754() {
+    const nivel = SN.estado.nivelAsignado || "inicial";
+    const nMant = nivel === "inicial" ? 4 : 6;
+
+    let objetivo;
+    if (nivel === "avanzado" && Math.random() < 0.35) {
+      const esp = IEEE_ESPECIALES_AVANZADO[SN.aleatorioEntre(0, IEEE_ESPECIALES_AVANZADO.length - 1)];
+      objetivo = {
+        etiqueta: esp.etiqueta,
+        tipoEspecial: esp.tipoEspecial,
+        u32: esp.u32,
+        info: SN.ieee754Descomponer(esp.u32)
+      };
+    } else {
+      const pool = nivel === "inicial" ? IEEE_POOL_INICIAL : IEEE_POOL_INTERMEDIO;
+      const val = pool[SN.aleatorioEntre(0, pool.length - 1)];
+      const u32 = SN.ieee754DesdeFloat(val);
+      objetivo = {
+        etiqueta: `${val}₁₀`,
+        tipoEspecial: null,
+        u32,
+        info: SN.ieee754Descomponer(u32)
+      };
+    }
+
+    ieeeJuegoState = {
+      nMant,
+      objetivo,
+      signoUsuario: 0,
+      expUsuario: Array(8).fill(0),
+      mantUsuario: Array(nMant).fill(0),
+      resuelto: false,
+      mostrarPista: false
+    };
+    renderJuegoIEEE754();
+  }
+
+  function construirU32UsuarioIEEE(st) {
+    const expInt = parseInt(st.expUsuario.join(""), 2);
+    const mantStr23 = st.mantUsuario.join("") + "0".repeat(23 - st.nMant);
+    const mantInt = parseInt(mantStr23, 2);
+    return ((st.signoUsuario << 31) | (expInt << 23) | mantInt) >>> 0;
+  }
+
+  function renderJuegoIEEE754() {
+    const esc = document.getElementById("juego-escenario");
+    const st = ieeeJuegoState;
+    const objInfo = st.objetivo.info;
+    const mostrarPesos = SN.estado.ayudas === "completo";
+    const expIntUsuario = parseInt(st.expUsuario.join(""), 2);
+    const cerosFijos = 23 - st.nMant;
+
+    const u32Usr = construirU32UsuarioIEEE(st);
+    const usrInfo = SN.ieee754Descomponer(u32Usr);
+
+    const clsSigno = st.resuelto
+      ? (st.signoUsuario === objInfo.signo ? "ok" : "err")
+      : "";
+
+    const expBtnsHtml = st.expUsuario.map((b, i) => {
+      const peso = Math.pow(2, 7 - i);
+      let cls = b === 1 ? "on" : "";
+      if (st.resuelto) cls += Number(objInfo.expBits[i]) === b ? " ok" : " err";
+      return `
+        <div class="ieee-bit-wrap">
+          <span class="ieee-bit-idx">${mostrarPesos ? peso : `e${7 - i}`}</span>
+          <button type="button" class="ieee-bit-btn ${cls}" data-jexp-idx="${i}" ${st.resuelto ? "disabled" : ""}>${b}</button>
+        </div>
+      `;
+    }).join("");
+
+    const mantBtnsHtml = st.mantUsuario.map((b, i) => {
+      const pesoFrac = Math.pow(2, -(i + 1));
+      let cls = b === 1 ? "on" : "";
+      if (st.resuelto && st.objetivo.tipoEspecial !== "nan") {
+        cls += Number(objInfo.mantBits[i]) === b ? " ok" : " err";
+      }
+      return `
+        <div class="ieee-bit-wrap">
+          <span class="ieee-bit-idx">${mostrarPesos ? pesoFrac : `m${i + 1}`}</span>
+          <button type="button" class="ieee-bit-btn ${cls}" data-jmant-idx="${i}" ${st.resuelto ? "disabled" : ""}>${b}</button>
+        </div>
+      `;
+    }).join("");
+
+    let pistaHtml = "";
+    if (st.mostrarPista && !st.resuelto) {
+      if (st.objetivo.tipoEspecial) {
+        pistaHtml = `<div class="feedback-box info" style="margin-top:0.75rem;"><strong>Pista:</strong> Para casos especiales recuerda: <code>E = 0</code> produce <code>±0</code>, mientras que <code>E = 255</code> (<code>11111111₂</code>) produce <code>±Infinity</code> (con M=0) o <code>NaN</code> (con M≠0).</div>`;
+      } else {
+        pistaHtml = `<div class="feedback-box info" style="margin-top:0.75rem;"><strong>Pista:</strong> Este valor en notación binaria normalizada es <code>${objInfo.notacionBinariaCientifica}</code>. Suma <code>127</code> al exponente real (<code>${objInfo.expReal} + 127 = ${objInfo.expCodificado}</code>).</div>`;
+      }
+    }
+
+    esc.innerHTML = `
+      <div class="panel">
+        ${renderGameHud("Desafío IEEE-754")}
+
+        <div class="theory-capsule" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span>Arma la representación <strong>IEEE-754 de 32 bits</strong>: <strong>Signo</strong> (1 bit) · <strong>Exponente</strong> (sesgo 127) · <strong>Mantisa</strong> (con <code>1.</code> implícito).</span>
+          <button class="btn btn-ghost btn-sm" id="btn-capsula">Ver guía rápida</button>
+        </div>
+
+        <div class="conversion-route" style="margin-top:0.75rem;">
+          <span class="base-pill base-decimal"><span class="pill-role">VALOR OBJETIVO:</span> Decimal / Especial</span>
+          <span class="conversion-arrow" aria-hidden="true">➜</span>
+          <span class="base-pill base-hex destino"><span class="pill-role">CODIFICAR EN:</span> IEEE-754 (32 bits)</span>
+        </div>
+
+        <p class="target-number" style="margin:0.4rem 0 0.85rem;">${st.objetivo.etiqueta}</p>
+
+        <div class="ieee-fields-grid">
+          <div class="ieee-field-block ieee-sign">
+            <div class="ieee-field-head">
+              <strong>Signo (1 bit)</strong>
+              <span class="mono">${st.signoUsuario === 0 ? "+ (0)" : "− (1)"}</span>
+            </div>
+            <div class="ieee-bits-strip" style="justify-content:center;">
+              <div class="ieee-bit-wrap">
+                <span class="ieee-bit-idx">S</span>
+                <button type="button" class="ieee-bit-btn ${st.signoUsuario === 1 ? "on" : ""} ${clsSigno}" id="btn-jsigno" ${st.resuelto ? "disabled" : ""}>${st.signoUsuario}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ieee-field-block ieee-exp">
+            <div class="ieee-field-head">
+              <strong>Exponente (8 bits · sesgo 127)</strong>
+              <span class="mono">${mostrarPesos ? `E=${expIntUsuario} (e=${expIntUsuario - 127})` : "8 bits"}</span>
+            </div>
+            <div class="ieee-bits-strip">${expBtnsHtml}</div>
+          </div>
+
+          <div class="ieee-field-block ieee-mant">
+            <div class="ieee-field-head">
+              <strong>Mantisa (${st.nMant} bits editables + ${cerosFijos} ceros)</strong>
+              <span class="mono">${mostrarPesos ? `Bit implícito: ${expIntUsuario === 0 ? "0." : "1."}` : "Fracción"}</span>
+            </div>
+            <div class="ieee-bits-strip">
+              <div class="ieee-bit-wrap">
+                <span class="ieee-bit-idx">impl.</span>
+                <span class="ieee-implicit-bit">${expIntUsuario === 0 ? "0." : "1."}</span>
+              </div>
+              ${mantBtnsHtml}
+              <span class="ieee-fixed-zeros mono" title="${cerosFijos} bits restantes en 0">+ ${cerosFijos}×<code>0</code></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions" style="justify-content:center;margin-top:1rem;">
+          ${!st.resuelto ? `<button type="button" class="btn btn-primary" id="btn-verificar-ieee">Verificar IEEE-754</button>` : ""}
+          ${SN.estado.modoJuego !== "arcade" && !st.resuelto ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-pista-ieee">Ver pista</button>` : ""}
+        </div>
+
+        ${pistaHtml}
+        <div id="ieee-juego-feedback"></div>
+      </div>
+    `;
+
+    esc.querySelector("#btn-volver").addEventListener("click", volverAlMenuJuegos);
+    esc.querySelector("#btn-como-funciona").addEventListener("click", () => abrirOnboardingJuego("ieee754", false));
+    esc.querySelector("#btn-capsula").addEventListener("click", () => SN.Teoria.abrirCapsula("ieee754"));
+
+    esc.querySelector("#btn-jsigno").addEventListener("click", () => {
+      st.signoUsuario = st.signoUsuario === 1 ? 0 : 1;
+      renderJuegoIEEE754();
+    });
+
+    esc.querySelectorAll("[data-jexp-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.jexpIdx);
+        st.expUsuario[i] = st.expUsuario[i] === 1 ? 0 : 1;
+        renderJuegoIEEE754();
+      });
+    });
+
+    esc.querySelectorAll("[data-jmant-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.jmantIdx);
+        st.mantUsuario[i] = st.mantUsuario[i] === 1 ? 0 : 1;
+        renderJuegoIEEE754();
+      });
+    });
+
+    const btnPista = esc.querySelector("#btn-pista-ieee");
+    if (btnPista) {
+      btnPista.addEventListener("click", () => {
+        st.mostrarPista = true;
+        renderJuegoIEEE754();
+      });
+    }
+
+    const btnVer = esc.querySelector("#btn-verificar-ieee");
+    if (btnVer) {
+      btnVer.addEventListener("click", () => {
+        st.resuelto = true;
+        const mantIntUsr = parseInt(st.mantUsuario.join("") + "0".repeat(cerosFijos), 2);
+        const ok = st.objetivo.tipoEspecial === "nan"
+          ? (expIntUsuario === 255 && mantIntUsr !== 0)
+          : (u32Usr === st.objetivo.u32);
+
+        if (ok) {
+          racha++;
+          const ganados = 30 + racha * 5 + calcularBonoAyudas();
+          puntosSesion += ganados;
+          SN.sumarPuntos(ganados, "ieee754", puntosSesion);
+        } else {
+          racha = 0;
+        }
+
+        renderJuegoIEEE754();
+        const fb = document.getElementById("ieee-juego-feedback");
+        fb.className = `feedback-box ${ok ? "ok" : "error"}`;
+        fb.innerHTML = `
+          <strong>${ok ? "¡Codificación IEEE-754 exacta!" : "Revisemos la codificación correcta:"}</strong>
+          <p style="margin:0.4rem 0;">
+            • Objetivo: <strong>${st.objetivo.etiqueta}</strong> (${objInfo.notacionBinariaCientifica})<br/>
+            • Signo: <code>${objInfo.signo}</code> · Exponente: <code>${objInfo.expBits}₂</code> (E = ${objInfo.expCodificado}${objInfo.expReal !== null ? `, e = ${objInfo.expReal}` : ""}) · Mantisa: <code>${objInfo.mantBits}</code><br/>
+            • Hexadecimal: <code>0x${objInfo.hex8}</code>
+            ${!ok ? `<br/><span class="muted">Tu patrón representaba: <strong>${usrInfo.valorExacto}</strong> (<code>0x${usrInfo.hex8}</code>).</span>` : ""}
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-sig-ieee">Siguiente desafío →</button>
+        `;
+        fb.querySelector("#btn-sig-ieee").addEventListener("click", () => {
+          ronda++;
+          nuevaRondaIEEE754();
+        });
+      });
+    }
+  }
+
   function inicializarEventosJuegos() {
     // Selector de modo de juego
     document.querySelectorAll("[data-modo]").forEach((btn) => {
@@ -2947,6 +3220,7 @@
       else if (juegoActivo === "sumador") renderSumador();
       else if (juegoActivo === "ascii") renderAscii();
       else if (juegoActivo === "restador") renderRestador();
+      else if (juegoActivo === "ieee754") renderJuegoIEEE754();
     }
   };
 })();

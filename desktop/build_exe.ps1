@@ -24,6 +24,7 @@ $archivosWeb = @(
     "js\teoria.js",
     "js\diagnostico.js",
     "js\laboratorio.js",
+    "js\ieee754.js",
     "js\juegos.js",
     "js\qr.js",
     "js\aula.js",

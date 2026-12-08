@@ -27,7 +27,8 @@
       campana: false,
       sumador: false,
       ascii: false,
-      restador: false
+      restador: false,
+      ieee754: false
     },
     campanaEstrellas: {
       m1: 0,
@@ -46,7 +47,8 @@
       campana: 0,
       sumador: 0,
       ascii: 0,
-      restador: 0
+      restador: 0,
+      ieee754: 0
     }
   };
 
@@ -292,6 +294,268 @@
     };
   }
 
+  /* ---- Punto Flotante IEEE-754 (Precisión Simple 32 bits) ---- */
+  function ieee754DesdeFloat(num) {
+    const buf = new ArrayBuffer(4);
+    const dv = new DataView(buf);
+    dv.setFloat32(0, Number(num), false);
+    return dv.getUint32(0, false);
+  }
+
+  function ieee754AFloat(u32) {
+    const buf = new ArrayBuffer(4);
+    const dv = new DataView(buf);
+    dv.setUint32(0, u32 >>> 0, false);
+    return dv.getFloat32(0, false);
+  }
+
+  function formatearBigIntDecimal(enteroPos, kDecimales) {
+    const str = enteroPos.toString();
+    if (kDecimales <= 0) return str;
+    const padded = str.length <= kDecimales ? str.padStart(kDecimales + 1, "0") : str;
+    const corte = padded.length - kDecimales;
+    const parteEnt = padded.slice(0, corte);
+    const parteFrac = padded.slice(corte).replace(/0+$/, "");
+    return parteFrac ? `${parteEnt}.${parteFrac}` : parteEnt;
+  }
+
+  function ieee754ExactoDecimal(u32) {
+    const u = u32 >>> 0;
+    const sign = (u >>> 31) & 1;
+    const exp = (u >>> 23) & 0xFF;
+    const frac = u & 0x7FFFFF;
+
+    if (exp === 255) {
+      return frac === 0 ? (sign ? "-Infinity" : "Infinity") : "NaN";
+    }
+    if (exp === 0 && frac === 0) {
+      return sign ? "-0" : "0";
+    }
+
+    const sig = exp === 0 ? BigInt(frac) : BigInt(0x800000 | frac);
+    const pot2 = exp === 0 ? -149 : exp - 150;
+    let absStr;
+    if (pot2 >= 0) {
+      absStr = (sig << BigInt(pot2)).toString();
+    } else {
+      const k = -pot2;
+      const scaled = sig * (5n ** BigInt(k));
+      absStr = formatearBigIntDecimal(scaled, k);
+    }
+    return (sign ? "-" : "") + absStr;
+  }
+
+  function parsearDecimalExactoBigInt(texto) {
+    const norm = String(texto || "").trim().replace(/\s+/g, "").replace(",", ".");
+    const m = norm.match(/^([+-]?)(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?$/);
+    if (!m) return null;
+    const signo = m[1] === "-" ? -1n : 1n;
+    const mantStr = m[2];
+    const puntoIdx = mantStr.indexOf(".");
+    const cantDecimales = puntoIdx === -1 ? 0 : mantStr.length - 1 - puntoIdx;
+    const digitos = mantStr.replace(".", "");
+    const expCient = m[3] ? parseInt(m[3], 10) : 0;
+    if (!Number.isFinite(expCient)) {
+      return { fueraDeRango: true, signo, exp10: 999 };
+    }
+    const exp10 = expCient - cantDecimales;
+    if (Math.abs(exp10) > 350) {
+      return { fueraDeRango: true, signo, exp10 };
+    }
+    return { signo, coef: BigInt(digitos || "0"), exp10 };
+  }
+
+  function ieee754ErrorConversion(textoIngresado, u32) {
+    if (textoIngresado === null || textoIngresado === undefined || String(textoIngresado).trim() === "") {
+      return "0";
+    }
+    const t = String(textoIngresado).trim().replace(/\s+/g, "").replace(",", ".");
+    const u = u32 >>> 0;
+    const sign = (u >>> 31) & 1;
+    const exp = (u >>> 23) & 0xFF;
+    const frac = u & 0x7FFFFF;
+
+    if (exp === 255 && frac !== 0) {
+      return "— (NaN)";
+    }
+    if (exp === 255 && frac === 0) {
+      if (/^[+-]?inf(inity)?$/i.test(t)) {
+        const inNeg = t.startsWith("-");
+        return inNeg === (sign === 1) ? "0" : "Desbordamiento (Overflow)";
+      }
+      return "Desbordamiento (Overflow)";
+    }
+
+    const inObj = parsearDecimalExactoBigInt(t);
+    if (!inObj) return "—";
+    if (inObj.fueraDeRango) {
+      return inObj.exp10 > 0 ? "Desbordamiento (Overflow)" : "Subdesbordamiento (Underflow)";
+    }
+
+    const stStr = ieee754ExactoDecimal(u);
+    const stObj = parsearDecimalExactoBigInt(stStr);
+    if (!stObj || stObj.fueraDeRango) return "—";
+
+    const minExp = Math.min(inObj.exp10, stObj.exp10);
+    const inScaled = inObj.signo * inObj.coef * (10n ** BigInt(inObj.exp10 - minExp));
+    const stScaled = stObj.signo * stObj.coef * (10n ** BigInt(stObj.exp10 - minExp));
+    const diff = stScaled - inScaled;
+
+    if (diff === 0n) return "0";
+    const signStr = diff > 0n ? "+" : "-";
+    const absDiff = diff < 0n ? -diff : diff;
+    const mag = minExp >= 0
+      ? (absDiff * (10n ** BigInt(minExp))).toString()
+      : formatearBigIntDecimal(absDiff, -minExp);
+    return signStr + mag;
+  }
+
+  function ieee754Descomponer(u32) {
+    const u = u32 >>> 0;
+    const bin32 = u.toString(2).padStart(32, "0");
+    const hex8 = u.toString(16).toUpperCase().padStart(8, "0");
+    const signo = (u >>> 31) & 1;
+    const expCodificado = (u >>> 23) & 0xFF;
+    const mantInt = u & 0x7FFFFF;
+    const expBits = bin32.slice(1, 9);
+    const mantBits = bin32.slice(9);
+
+    let tipo;
+    let tipoEtiqueta;
+    if (expCodificado === 255 && mantInt === 0) {
+      tipo = "infinito";
+      tipoEtiqueta = signo ? "Infinito negativo (−∞)" : "Infinito positivo (+∞)";
+    } else if (expCodificado === 255 && mantInt !== 0) {
+      tipo = "nan";
+      tipoEtiqueta = (mantInt & 0x400000) ? "NaN silencioso (qNaN)" : "NaN señalizado (sNaN)";
+    } else if (expCodificado === 0 && mantInt === 0) {
+      tipo = "cero";
+      tipoEtiqueta = signo ? "Cero negativo (−0)" : "Cero positivo (+0)";
+    } else if (expCodificado === 0 && mantInt !== 0) {
+      tipo = "subnormal";
+      tipoEtiqueta = "Número subnormal (denormalizado)";
+    } else {
+      tipo = "normalizado";
+      tipoEtiqueta = "Número normalizado";
+    }
+
+    const expReal = tipo === "normalizado"
+      ? expCodificado - 127
+      : (tipo === "subnormal" || tipo === "cero") ? -126 : null;
+    const bitImplicito = tipo === "normalizado"
+      ? 1
+      : (tipo === "subnormal" || tipo === "cero") ? 0 : null;
+
+    let mantisaValorExacto = null;
+    if (tipo !== "infinito" && tipo !== "nan") {
+      const sigM = BigInt((bitImplicito === 1 ? 0x800000 : 0) | mantInt);
+      const scaledM = sigM * (5n ** 23n);
+      mantisaValorExacto = formatearBigIntDecimal(scaledM, 23);
+    }
+
+    let notacionBinariaCientifica;
+    if (tipo === "normalizado" || tipo === "subnormal") {
+      const mantTrim = mantBits.replace(/0+$/, "") || "0";
+      notacionBinariaCientifica = `${signo ? "−" : "+"}${bitImplicito}.${mantTrim}₂ × 2^${expReal}`;
+    } else if (tipo === "cero") {
+      notacionBinariaCientifica = `${signo ? "−" : "+"}0.0₂`;
+    } else if (tipo === "infinito") {
+      notacionBinariaCientifica = signo ? "−∞" : "+∞";
+    } else {
+      notacionBinariaCientifica = "NaN";
+    }
+
+    return {
+      u32: u,
+      bin32,
+      hex8,
+      signo,
+      expCodificado,
+      expBits,
+      mantInt,
+      mantBits,
+      tipo,
+      tipoEtiqueta,
+      expReal,
+      bitImplicito,
+      mantisaValorExacto,
+      notacionBinariaCientifica,
+      valorFloat: ieee754AFloat(u),
+      valorExacto: ieee754ExactoDecimal(u)
+    };
+  }
+
+  function ieee754ParsearDecimal(texto) {
+    const norm = String(texto || "").trim().replace(/\s+/g, "").replace(",", ".");
+    if (!norm) {
+      return { ok: false, error: "Escribe un valor decimal (o Infinity / -Infinity / NaN) para convertir." };
+    }
+    if (/^[+-]?inf(inity)?$/i.test(norm)) {
+      const u32 = norm.startsWith("-") ? 0xFF800000 : 0x7F800000;
+      return { ok: true, u32, textoNormalizado: norm.startsWith("-") ? "-Infinity" : "Infinity" };
+    }
+    if (/^nan$/i.test(norm)) {
+      return { ok: true, u32: 0x7FC00000, textoNormalizado: "NaN" };
+    }
+    const num = Number(norm);
+    if (Number.isNaN(num)) {
+      return { ok: false, error: `El valor '${texto}' no es un número decimal válido ni Infinity/NaN.` };
+    }
+    if (num === 0) {
+      const esNeg = norm.startsWith("-");
+      return { ok: true, u32: esNeg ? 0x80000000 : 0, textoNormalizado: norm };
+    }
+    return { ok: true, u32: ieee754DesdeFloat(num), textoNormalizado: norm };
+  }
+
+  function ieee754ParsearBinario(texto) {
+    const limpio = String(texto || "").trim().replace(/\s+/g, "");
+    if (!limpio) {
+      return { ok: false, error: "Escribe una cadena binaria de 32 bits (0 y 1)." };
+    }
+    const ilegal = limpio.match(/[^01]/);
+    if (ilegal) {
+      return { ok: false, error: `El símbolo '${ilegal[0]}' no pertenece al formato binario (solo 0 y 1).` };
+    }
+    if (limpio.length !== 32) {
+      return { ok: false, error: `IEEE-754 precisión simple requiere exactamente 32 bits (ingresaste ${limpio.length}).` };
+    }
+    return { ok: true, u32: parseInt(limpio, 2) >>> 0 };
+  }
+
+  function ieee754ParsearHex(texto) {
+    const limpio = String(texto || "").trim().toUpperCase().replace(/\s+/g, "").replace(/^0X/, "");
+    if (!limpio) {
+      return { ok: false, error: "Escribe un valor hexadecimal de hasta 8 dígitos (ej. 3E200000)." };
+    }
+    const ilegal = limpio.match(/[^0-9A-F]/);
+    if (ilegal) {
+      return { ok: false, error: `El símbolo '${ilegal[0]}' no pertenece al sistema Hexadecimal (0–9 y A–F).` };
+    }
+    if (limpio.length > 8) {
+      return { ok: false, error: `Un float de 32 bits ocupa máximo 8 dígitos hexadecimales (ingresaste ${limpio.length}).` };
+    }
+    return { ok: true, u32: parseInt(limpio.padStart(8, "0"), 16) >>> 0 };
+  }
+
+  function ieee754PasoExponente(u32, delta) {
+    const u = u32 >>> 0;
+    const s = u & 0x80000000;
+    const e = (u >>> 23) & 0xFF;
+    const m = u & 0x7FFFFF;
+    const nuevoE = Math.max(0, Math.min(255, e + Number(delta || 0)));
+    return (s | (nuevoE << 23) | m) >>> 0;
+  }
+
+  function ieee754PasoMantisa(u32, delta) {
+    const u = u32 >>> 0;
+    const s = u & 0x80000000;
+    const mag = u & 0x7FFFFFFF;
+    if (mag > 0x7F800000) return u; // NaN no se altera con pasos de magnitud
+    const nuevaMag = Math.max(0, Math.min(0x7F800000, mag + Number(delta || 0)));
+    return (s | nuevaMag) >>> 0;
+  }
+
   /* ---- Validación pedagógica de entradas ---- */
   function validarYConvertir(texto, base) {
     const limpio = String(texto || "").trim().toUpperCase().replace(/\s+/g, "");
@@ -463,6 +727,16 @@
     complementoA2,
     calcularAcarreosSumaBin,
     restarPorComplemento,
+    ieee754DesdeFloat,
+    ieee754AFloat,
+    ieee754ExactoDecimal,
+    ieee754ErrorConversion,
+    ieee754Descomponer,
+    ieee754ParsearDecimal,
+    ieee754ParsearBinario,
+    ieee754ParsearHex,
+    ieee754PasoExponente,
+    ieee754PasoMantisa,
     validarYConvertir,
     explicarPesosBinarios,
     explicarAgrupacionOctal,

@@ -75,6 +75,8 @@
     } else if (vista === "laboratorio") {
       SN.Laboratorio.sincronizarBitsConNivel();
       SN.Laboratorio.renderLaboratorio();
+    } else if (vista === "ieee754" && SN.IEEE754) {
+      SN.IEEE754.renderIEEE754();
     } else if (vista === "juegos") {
       SN.Juegos.volverAlMenuJuegos();
     } else if (vista === "aula" && SN.Aula) {
@@ -123,6 +125,9 @@
       // Refrescar vista activa para aplicar cambio de pesos en tiempo real
       if (document.getElementById("view-laboratorio").classList.contains("active")) {
         SN.Laboratorio.renderLaboratorio();
+      }
+      if (document.getElementById("view-ieee754").classList.contains("active") && SN.IEEE754) {
+        SN.IEEE754.renderIEEE754();
       }
       SN.Juegos.rerenderSiActivo();
     });

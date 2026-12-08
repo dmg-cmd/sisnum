@@ -2391,6 +2391,391 @@ html, body {
 }
 
 /* ==========================================================================
+   Conversor IEEE-754 (32 bits) y Juego 11 (Desafío IEEE-754)
+   ========================================================================== */
+.ieee-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ieee-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+
+.ieee-fields-grid {
+  display: grid;
+  grid-template-columns: auto minmax(230px, auto) 1fr;
+  gap: 0.8rem;
+  align-items: stretch;
+}
+
+.ieee-field-block {
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.ieee-sign {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.06);
+}
+
+.ieee-exp {
+  border-color: rgba(34, 197, 94, 0.5);
+  background: rgba(34, 197, 94, 0.06);
+}
+
+.ieee-mant {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.ieee-field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.ieee-bits-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.ieee-bit-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.16rem;
+}
+
+.ieee-bit-idx {
+  font-size: 0.65rem;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.ieee-bit-btn {
+  width: 28px;
+  height: 36px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.ieee-bit-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.ieee-bit-btn.on {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+.ieee-bit-btn.ok {
+  box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.55);
+  border-color: var(--success);
+}
+
+.ieee-bit-btn.err {
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.55);
+  border-color: var(--danger);
+}
+
+.ieee-implicit-bit {
+  display: inline-grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 0.45rem;
+  border-radius: 7px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.ieee-fixed-zeros {
+  align-self: center;
+  margin-left: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ieee-field-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.ieee-io-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.ieee-io-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ieee-io-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ieee-input-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.ieee-readonly-val,
+.ieee-error-val {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.ieee-error-val.exacto {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.ieee-error-val.con-error {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.ieee-formula-box {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.ieee-formula-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+
+.ieee-formula-main {
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+[data-pizarron="true"] .ieee-bit-btn {
+  width: 34px;
+  height: 44px;
+  font-size: 1.2rem;
+}
+
+[data-pizarron="true"] .ieee-implicit-bit {
+  height: 44px;
+  font-size: 1.2rem;
+}
+
+/* Presentación Visual de Clase IEEE-754 */
+.ieee-class-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
+}
+
+.ieee-slide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ieee-slide-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: 0.8rem;
+}
+
+.ieee-slide-tab {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 0.32rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.ieee-slide-tab:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.ieee-slide-tab.active {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+.ieee-slide-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.05rem 1.15rem;
+}
+
+.ieee-svg-stage {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.55rem;
+  overflow-x: auto;
+}
+
+.ieee-svg-stage svg {
+  width: 100%;
+  height: auto;
+  min-width: 540px;
+  display: block;
+}
+
+.ieee-reg-visual {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  align-items: center;
+  max-width: 100%;
+}
+
+.ieee-reg-seg {
+  padding: 0.25rem 0.48rem;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  border: 1.5px solid var(--border);
+  word-break: break-all;
+}
+
+.ieee-reg-seg.seg-s {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fb7185;
+}
+
+.ieee-reg-seg.seg-e {
+  border-color: rgba(34, 197, 94, 0.6);
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+.ieee-reg-seg.seg-m {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+[data-theme="light"] .ieee-reg-seg.seg-s {
+  color: #be123c;
+}
+
+[data-theme="light"] .ieee-reg-seg.seg-e {
+  color: #15803d;
+}
+
+[data-theme="light"] .ieee-reg-seg.seg-m {
+  color: #0369a1;
+}
+
+.ieee-ex-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.ieee-sol-box {
+  margin-top: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--success);
+  background: var(--success-bg);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.ieee-proyeccion .ieee-slide-card {
+  padding: 1.45rem 1.65rem;
+  font-size: 1.06rem;
+}
+
+.ieee-proyeccion .ieee-slide-card h4 {
+  font-size: 1.4rem !important;
+}
+
+.ieee-proyeccion .ieee-slide-tab {
+  font-size: 0.92rem;
+  padding: 0.4rem 0.85rem;
+}
+
+[data-pizarron="true"] .ieee-slide-card {
+  padding: 1.4rem 1.55rem;
+  font-size: 1.08rem;
+}
+
+[data-pizarron="true"] .ieee-slide-card h4 {
+  font-size: 1.45rem !important;
+}
+
+/* ==========================================================================
    Adaptación móvil
    ========================================================================== */
 @media (max-width: 640px) {
@@ -2440,5 +2825,16 @@ html, body {
   }
   .comp-op-sign {
     padding: 0;
+  }
+  .ieee-fields-grid {
+    grid-template-columns: 1fr;
+  }
+  .ieee-bit-btn {
+    width: 26px;
+    height: 34px;
+    font-size: 0.92rem;
+  }
+  .ieee-slide-card {
+    padding: 0.8rem;
   }
 }
