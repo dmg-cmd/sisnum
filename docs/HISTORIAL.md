@@ -2,6 +2,10 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.4` — Ajuste de Diseño en Simulador de Resta Binaria (Paso 1 y Paso 2 en 1 Línea)
+- Ajustada la grilla del simulador paso a paso de resta binaria ([laboratorio.js](../js/laboratorio.js), [css/styles.css](../css/styles.css)) mediante `.comp-sim-steps` (`repeat(2, minmax(0, 1fr))`) para distribuir el ancho disponible equitativamente entre **Paso 1** y **Paso 2**, manteniendo las tiras de 8 bits de `A`, `B`, `C1(B)` y `C2(B)` en una sola línea en escritorio (con apilamiento limpio en pantallas `≤ 820px`).
+- Actualizada la versión a **`0.2.4`** en [index.html](../index.html), [README.md](../README.md) y [docs/HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.2.3` — Presentación Visual Interactiva de Clase IEEE-754 (Diagramas SVG y Ejemplos de Aula)
 - Incorporada dentro de la pestaña **IEEE-754** ([ieee754.js](../js/ieee754.js), [css/styles.css](../css/styles.css)) una **Presentación Visual Interactiva de Clase de 8 láminas** basada en [NORMA_IEEE_754_1.pptx](./NORMA_IEEE_754_1.pptx) (*Sistemas Digitales · Clase N.º 6*), con diagramas SVG vectoriales adaptados a tema oscuro/claro, Modo Proyección (`🖥 Modo Proyección`) y navegación por teclado (`←` / `→`):
   1. Historia de la norma (1985) y evolución de la FPU en hardware (`8087` a `80486+`).

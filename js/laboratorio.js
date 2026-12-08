@@ -170,7 +170,7 @@
 
         ${simError ? `<div class="feedback-box error" style="margin-top:0.75rem;">${simError}</div>` : ""}
 
-        <div class="comp-steps-grid">
+        <div class="comp-steps-grid comp-sim-steps">
           <article class="comp-step-card">
             <div class="comp-step-badge">Paso 1 · Representación en ${numBits} bits</div>
             <div class="comp-step-line"><strong>A (${calc.a}₁₀):</strong> ${renderTiraBits(calc.binA)}</div>
