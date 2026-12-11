@@ -73,6 +73,15 @@
           • Si <strong>Carry final = 0</strong> (<code>A &lt; B</code>): resultado negativo en C2 (salvo si <code>B = 0</code>). Aplica otra vez C2 (invertir + 1) al resultado y antepón <code>−</code>.
         </div>
         <p class="muted" style="margin:0;font-size:0.88rem;"><strong>¿Por qué las CPU modernas usan C2?</strong> Porque tiene un único cero (<code>0000₂</code>) y resuelve cualquier resta en una sola suma sin acarreo circular.</p>
+        <div class="theory-capsule" style="margin-top:0.65rem;">
+          <strong>Flags del microprocesador tras la resta (ALU):</strong><br/>
+          • <code>CF</code> (Carry/Borrow): indica préstamo sin signo (en <strong>x86</strong>, <code>CF = ¬Cout</code>; en <strong>ARM/ALU</strong>, <code>C = Cout</code>).<br/>
+          • <code>ZF</code> (Zero): <code>1</code> si todos los bits del resultado son <code>0</code>.<br/>
+          • <code>SF</code> (Sign): copia del bit más significativo (MSB).<br/>
+          • <code>OF</code> (Overflow): desbordamiento con signo (<code>cₙ ⊕ cₙ₋₁</code> en C2).<br/>
+          • <code>AF</code> / <code>PF</code>: préstamo del nibble bajo y paridad par de unos.<br/>
+          En instrucciones <code>SBB</code> / <code>SBC</code>, el flag <code>CF</code> previo entra como préstamo en la resta siguiente.
+        </div>
       `
     },
     ieee754: {
@@ -495,6 +504,29 @@
                 <td>Didáctico / protocolos históricos</td>
                 <td>Estándar universal en procesadores y ALU modernas</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:1.1rem 0 0.5rem;">Flags del microprocesador en la resta binaria (Simulador)</h4>
+        <p class="muted" style="margin:0 0 0.6rem;font-size:0.88rem;">En el simulador del Laboratorio puedes editar los flags iniciales (<code>ANTES</code>), alternar entre <code>SUB (A − B)</code> y resta con préstamo <code>SBB / SBC</code>, y observar cómo quedan los 6 flags después de ejecutar la resta:</p>
+        <div style="overflow-x:auto;">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Flag</th>
+                <th>Nombre</th>
+                <th>Cuándo vale 1 tras restar</th>
+                <th>Uso típico en la CPU</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>CF</code></td><td>Carry / Borrow</td><td>En <strong>x86/8085</strong>: hubo préstamo (<code>¬Cout</code>). En <strong>ARM/ALU</strong>: <code>Cout = 1</code> (sin préstamo)</td><td>Comparaciones sin signo y restas encadenadas (<code>SBB</code> / <code>SBC</code>)</td></tr>
+              <tr><td><code>ZF</code></td><td>Zero (Cero)</td><td>Todos los bits del resultado son <code>0</code></td><td>Saltos condicionales de igualdad (<code>JZ</code> / <code>JE</code>)</td></tr>
+              <tr><td><code>SF</code></td><td>Sign (Signo / N)</td><td>El bit más significativo (<code>MSB</code>) del resultado es <code>1</code></td><td>Detectar resultado negativo en C1/C2</td></tr>
+              <tr><td><code>OF</code></td><td>Overflow (V)</td><td><code>cₙ ⊕ cₙ₋₁ = 1</code> en C2 (resultado fuera de rango con signo)</td><td>Detectar desbordamiento aritmético con signo</td></tr>
+              <tr><td><code>AF</code></td><td>Auxiliary Carry</td><td>Préstamo o acarreo entre el nibble bajo (bits 0–3) y el bit 4</td><td>Ajuste decimal BCD (<code>DAS</code> / <code>AAS</code>)</td></tr>
+              <tr><td><code>PF</code></td><td>Parity (Paridad)</td><td>El resultado tiene cantidad <strong>par</strong> de bits en <code>1</code></td><td>Verificación rápida de paridad en 8085/x86</td></tr>
             </tbody>
           </table>
         </div>

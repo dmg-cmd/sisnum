@@ -1,0 +1,97 @@
+name: Compilar y Publicar Release (SisteNume.exe)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta de versión a publicar (ej. v0.2.6). Si se omite, toma la última versión de README.md."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Compilar SisteNume.exe y crear Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Compilar SisteNume.exe desde código fuente
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\desktop\build_exe.ps1
+          if (-not (Test-Path ".\SisteNume.exe")) {
+            throw "No se generó SisteNume.exe tras la compilación."
+          }
+          $hash = (Get-FileHash -Path ".\SisteNume.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  SisteNume.exe" | Out-File -FilePath ".\SisteNume.exe.sha256" -Encoding ascii -NoNewline
+          Write-Host "SHA256: $hash"
+
+      - name: Determinar tag y notas de lanzamiento
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            if ("${{ inputs.tag }}".Trim() -ne "") {
+              $tag = "${{ inputs.tag }}".Trim()
+            } else {
+              $readme = Get-Content ".\README.md" -Raw -Encoding UTF8
+              if ($readme -match '\*\*Versión actual:\*\*\s*`([^`]+)`') {
+                $tag = "v$($Matches[1])"
+              } else {
+                $tag = "v0.2.6"
+              }
+            }
+          }
+          if (-not $tag.StartsWith("v")) { $tag = "v$tag" }
+          $ver = $tag.TrimStart("v")
+
+          $notas = ""
+          if (Test-Path ".\docs\HISTORIAL.md") {
+            $hist = Get-Content ".\docs\HISTORIAL.md" -Raw -Encoding UTF8
+            $bt = [char]96
+            $patron = '(?ms)^##\s+' + $bt + [regex]::Escape($ver) + $bt + '[^\r\n]*\r?\n(.*?)(?=\r?\n##\s+' + $bt + '|\z)'
+            if ($hist -match $patron) {
+              $notas = $Matches[1].Trim()
+            }
+          }
+          if ([string]::IsNullOrWhiteSpace($notas)) {
+            $notas = 'Lanzamiento de SisteNume ' + $tag + ' con el ejecutable portable para Windows (SisteNume.exe).'
+          }
+
+          $shaLine = (Get-Content ".\SisteNume.exe.sha256" -Raw -Encoding ASCII).Trim()
+          $cuerpo = @(
+            "## SisteNume $tag",
+            "",
+            $notas,
+            "",
+            "### Descarga para Windows (Offline / Docente / Aula LAN)",
+            "- **SisteNume.exe**: ejecutable único portable (ventana limpia maximizada, ``--pizarron``, servidor Wi-Fi Aula LAN con QR offline y planillas Excel).",
+            "- **SHA-256 (``SisteNume.exe``):** ``$shaLine``"
+          ) -join "`n"
+          $cuerpo | Out-File -FilePath ".\release_notes.md" -Encoding UTF8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding UTF8
+
+      - name: Publicar Release en GitHub con SisteNume.exe
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Actualizando Release existente $tag..."
+            gh release edit $tag --title "SisteNume $tag" --notes-file ".\release_notes.md"
+            gh release upload $tag ".\SisteNume.exe" ".\SisteNume.exe.sha256" --clobber
+          } else {
+            Write-Host "Creando nuevo Release $tag..."
+            gh release create $tag ".\SisteNume.exe" ".\SisteNume.exe.sha256" --title "SisteNume $tag" --notes-file ".\release_notes.md"
+          }

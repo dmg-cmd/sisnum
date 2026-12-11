@@ -182,13 +182,15 @@
     return aBinario(((~n) + 1) & mask, b);
   }
 
-  function calcularAcarreosSumaBin(binA, binB) {
+  function calcularAcarreosSumaBin(binA, binB, carryIn) {
     const n = Math.max(binA.length, binB.length);
     const aStr = String(binA).padStart(n, "0");
     const bStr = String(binB).padStart(n, "0");
+    const cin = carryIn ? 1 : 0;
     const carries = Array(n + 1).fill(0);
     const sumBits = Array(n).fill("0");
-    let carry = 0;
+    let carry = cin;
+    carries[n] = cin;
 
     for (let i = n - 1; i >= 0; i--) {
       const bitA = Number(aStr[i]);
@@ -204,70 +206,335 @@
       carries,
       sumaBajosBin,
       carryFinal: carry,
-      sumaCompletaBin: String(carry) + sumaBajosBin
+      sumaCompletaBin: String(carry) + sumaBajosBin,
+      carryIn: cin,
+      carryIntoMsb: n >= 1 ? carries[1] : cin,
+      carryFromNibble: n >= 4 ? carries[n - 4] : carry
     };
   }
 
-  function restarPorComplemento(a, b, bits, metodo) {
+  function interpretarConSigno(num, bits, metodo) {
+    const b = Math.max(2, Math.min(16, Math.floor(Number(bits) || 4)));
+    const mask = (1 << b) - 1;
+    const msb = 1 << (b - 1);
+    const n = Math.floor(Number(num) || 0) & mask;
+    if (metodo === "c1") {
+      if (n === mask) return 0; // En C1, todos en 1 representan -0
+      if ((n & msb) !== 0) return -((~n) & mask);
+      return n;
+    }
+    if ((n & msb) !== 0) return n - (1 << b);
+    return n;
+  }
+
+  function contarBitsUno(num, bits) {
+    const b = Math.max(1, Math.min(16, Math.floor(Number(bits) || 4)));
+    const mask = (1 << b) - 1;
+    let n = Math.floor(Number(num) || 0) & mask;
+    let count = 0;
+    while (n > 0) {
+      count += n & 1;
+      n >>= 1;
+    }
+    return count;
+  }
+
+  function restarPorComplemento(a, b, bits, metodo, opciones) {
     const nBits = Math.max(2, Math.min(16, Math.floor(Number(bits) || 4)));
     const mask = (1 << nBits) - 1;
     const valA = Math.max(0, Math.min(mask, Math.floor(Number(a) || 0)));
     const valB = Math.max(0, Math.min(mask, Math.floor(Number(b) || 0)));
+
+    const opts = opciones || {};
+    const convencionCarry = opts.convencionCarry === "alu" ? "alu" : "x86";
+    const usarCarryEntrada = Boolean(opts.usarCarryEntrada);
+    const rawFlags = opts.flagsIniciales || {};
+    const flagsIniciales = {
+      CF: rawFlags.CF ? 1 : 0,
+      ZF: rawFlags.ZF ? 1 : 0,
+      SF: rawFlags.SF ? 1 : 0,
+      OF: rawFlags.OF ? 1 : 0,
+      AF: rawFlags.AF ? 1 : 0,
+      PF: rawFlags.PF ? 1 : 0
+    };
+
+    const borrowIn = usarCarryEntrada
+      ? (convencionCarry === "x86" ? flagsIniciales.CF : (flagsIniciales.CF ? 0 : 1))
+      : 0;
 
     const binA = aBinario(valA, nBits);
     const binB = aBinario(valB, nBits);
     const c1B = complementoA1(valB, nBits);
     const c2B = complementoA2(valB, nBits);
     const metodoNorm = metodo === "c1" ? "c1" : "c2";
-    const sustraendoComp = metodoNorm === "c1" ? c1B : c2B;
 
-    const sumaInfo = calcularAcarreosSumaBin(binA, sustraendoComp);
-    const sumaBajosNum = parseInt(sumaInfo.sumaBajosBin, 2);
-    const diferenciaDecimal = valA - valB;
+    const aSigned = interpretarConSigno(valA, nBits, metodoNorm);
+    const bSigned = interpretarConSigno(valB, nBits, metodoNorm);
+    const diferenciaDecimal = valA - valB - borrowIn;
+    const diferenciaConSignoExacta = aSigned - bSigned - borrowIn;
 
+    let sustraendoComp = metodoNorm === "c1" ? c1B : c2B;
+    let sumaInfo;
     let usaAcarreoCircular = false;
     let esNegativo = false;
     let esDobleCero = false;
     let esRestaCero = false;
-    let resultadoFinalBin = sumaInfo.sumaBajosBin;
-    let magnitudBin = sumaInfo.sumaBajosBin;
-    let magnitudDec = sumaBajosNum;
+    let resultadoFinalBin = "";
+    let magnitudBin = "";
+    let magnitudDec = 0;
+    let ajustePrestamoC1 = null;
+
+    let borrowOut = 0;
+    let carryInSumador = 0;
+    let carryOutSumador = 0;
+    let carryIntoMsb = 0;
+    let cfDespues = 0;
+    let zfDespues = 0;
+    let sfDespues = 0;
+    let ofDespues = 0;
+    let afDespues = 0;
+    let pfDespues = 0;
+    let bitsUno = 0;
+    let razonCF = "";
+    let razonZF = "";
+    let razonSF = "";
+    let razonOF = "";
+    let razonAF = "";
+    let razonPF = "";
+
+    const rangoSignedMax = (1 << (nBits - 1)) - 1;
+    const rangoSignedMin = metodoNorm === "c1" ? -rangoSignedMax : -(1 << (nBits - 1));
 
     if (metodoNorm === "c1") {
-      if (sumaInfo.carryFinal === 1) {
-        usaAcarreoCircular = true;
-        const resultadoFinalNum = (sumaBajosNum + 1) & mask;
-        resultadoFinalBin = aBinario(resultadoFinalNum, nBits);
-        magnitudBin = resultadoFinalBin;
-        magnitudDec = resultadoFinalNum;
-      } else if (valA === valB) {
-        esDobleCero = true;
-        resultadoFinalBin = sumaInfo.sumaBajosBin;
-        magnitudBin = aBinario(0, nBits);
-        magnitudDec = 0;
+      sustraendoComp = c1B;
+      sumaInfo = calcularAcarreosSumaBin(binA, c1B, 0);
+      const sumaBajosNum = parseInt(sumaInfo.sumaBajosBin, 2);
+      carryInSumador = 0;
+      carryOutSumador = sumaInfo.carryFinal;
+      carryIntoMsb = sumaInfo.carryIntoMsb;
+
+      if (borrowIn === 0) {
+        if (sumaInfo.carryFinal === 1) {
+          usaAcarreoCircular = true;
+          const resultadoFinalNum = (sumaBajosNum + 1) & mask;
+          resultadoFinalBin = aBinario(resultadoFinalNum, nBits);
+          magnitudBin = resultadoFinalBin;
+          magnitudDec = resultadoFinalNum;
+        } else if (valA === valB) {
+          esDobleCero = true;
+          resultadoFinalBin = sumaInfo.sumaBajosBin;
+          magnitudBin = aBinario(0, nBits);
+          magnitudDec = 0;
+        } else {
+          esNegativo = true;
+          resultadoFinalBin = sumaInfo.sumaBajosBin;
+          magnitudBin = complementoA1(sumaBajosNum, nBits);
+          magnitudDec = parseInt(magnitudBin, 2);
+        }
       } else {
-        esNegativo = true;
-        resultadoFinalBin = sumaInfo.sumaBajosBin;
-        magnitudBin = complementoA1(sumaBajosNum, nBits);
-        magnitudDec = parseInt(magnitudBin, 2);
+        const s1 = sumaInfo.carryFinal === 1 ? ((sumaBajosNum + 1) & mask) : sumaBajosNum;
+        usaAcarreoCircular = sumaInfo.carryFinal === 1;
+        const c1Uno = aBinario(mask - 1, nBits);
+        const s1Bin = aBinario(s1, nBits);
+        const sumaPrestamo = calcularAcarreosSumaBin(s1Bin, c1Uno, 0);
+        const s2Num = parseInt(sumaPrestamo.sumaBajosBin, 2);
+        const resultadoFinalNum = sumaPrestamo.carryFinal === 1 ? ((s2Num + 1) & mask) : s2Num;
+        resultadoFinalBin = aBinario(resultadoFinalNum, nBits);
+
+        if (diferenciaDecimal > 0) {
+          esNegativo = false;
+          magnitudBin = resultadoFinalBin;
+          magnitudDec = resultadoFinalNum;
+        } else if (diferenciaDecimal === 0) {
+          esDobleCero = resultadoFinalNum === mask;
+          esNegativo = false;
+          magnitudBin = aBinario(0, nBits);
+          magnitudDec = 0;
+        } else {
+          esNegativo = true;
+          magnitudBin = complementoA1(resultadoFinalNum, nBits);
+          magnitudDec = parseInt(magnitudBin, 2);
+        }
+
+        ajustePrestamoC1 = {
+          binAntes: s1Bin,
+          c1Uno,
+          carryCircular: sumaPrestamo.carryFinal === 1,
+          sumaBajosBin: sumaPrestamo.sumaBajosBin,
+          resultadoBin: resultadoFinalBin
+        };
       }
+
+      const resultadoFinalNum = parseInt(resultadoFinalBin, 2);
+      borrowOut = valA < valB + borrowIn ? 1 : 0;
+      const aluCarryEquiv = borrowIn === 0 ? sumaInfo.carryFinal : (borrowOut ? 0 : 1);
+      cfDespues = convencionCarry === "x86" ? borrowOut : aluCarryEquiv;
+      zfDespues = resultadoFinalNum === 0 ? 1 : 0;
+      sfDespues = (resultadoFinalNum >> (nBits - 1)) & 1;
+      ofDespues = (diferenciaConSignoExacta < rangoSignedMin || diferenciaConSignoExacta > rangoSignedMax) ? 1 : 0;
+      const nibbleBorrow = (valA & 0xF) < ((valB & 0xF) + borrowIn) ? 1 : 0;
+      afDespues = convencionCarry === "x86" ? nibbleBorrow : (1 - nibbleBorrow);
+      bitsUno = contarBitsUno(resultadoFinalNum, nBits);
+      pfDespues = bitsUno % 2 === 0 ? 1 : 0;
+
+      if (convencionCarry === "x86") {
+        razonCF = borrowOut
+          ? `Hubo préstamo sin signo (${valA} < ${valB + borrowIn}), por eso CF = 1.`
+          : `No hubo préstamo sin signo (${valA} ≥ ${valB + borrowIn}), por eso CF = 0.`;
+      } else {
+        razonCF = aluCarryEquiv
+          ? `Sin préstamo (Cout = 1; ${valA} ≥ ${valB + borrowIn}).`
+          : `Hubo préstamo (Cout = 0; ${valA} < ${valB + borrowIn}).`;
+      }
+
+      razonZF = zfDespues
+        ? `Todos los ${nBits} bits quedaron en 0 (${resultadoFinalBin}).`
+        : esDobleCero
+          ? `Representa −0 en C1 (${resultadoFinalBin}₂), pero el detector físico de ceros ve bits en 1 → ZF = 0.`
+          : `El resultado ${resultadoFinalBin}₂ no es cero.`;
+
+      razonSF = sfDespues
+        ? `El bit más significativo (MSB) del resultado es 1 → negativo en C1.`
+        : `El bit más significativo (MSB) del resultado es 0 → no negativo.`;
+
+      razonOF = ofDespues
+        ? `Desbordamiento con signo en C1: (${aSigned}) − (${bSigned})${borrowIn ? " − 1" : ""} = ${diferenciaConSignoExacta}, fuera de [${rangoSignedMin}, +${rangoSignedMax}].`
+        : `Sin desbordamiento con signo: ${diferenciaConSignoExacta} entra en [${rangoSignedMin}, +${rangoSignedMax}].`;
+
+      if (nBits <= 4) {
+        razonAF = convencionCarry === "x86"
+          ? `En ${nBits} bits coincide con el préstamo del nibble completo (${nibbleBorrow}).`
+          : `En ${nBits} bits coincide con el acarreo del nibble completo (${1 - nibbleBorrow}).`;
+      } else {
+        razonAF = convencionCarry === "x86"
+          ? (nibbleBorrow
+            ? `El nibble bajo (${valA & 0xF} − ${valB & 0xF}${borrowIn ? " − 1" : ""}) pidió préstamo al bit 4 → AF = 1.`
+            : `El nibble bajo (${valA & 0xF} − ${valB & 0xF}${borrowIn ? " − 1" : ""}) no pidió préstamo → AF = 0.`)
+          : (afDespues
+            ? `El nibble bajo generó acarreo hacia el bit 4 (sin préstamo) → AF = 1.`
+            : `El nibble bajo no generó acarreo hacia el bit 4 (hubo préstamo) → AF = 0.`);
+      }
+
+      razonPF = pfDespues
+        ? `Cantidad par de bits en 1 (${bitsUno} bit${bitsUno === 1 ? "" : "s"} en 1) → PF = 1.`
+        : `Cantidad impar de bits en 1 (${bitsUno} bit${bitsUno === 1 ? "" : "s"} en 1) → PF = 0.`;
     } else {
-      if (valB === 0) {
+      const sumaHw = calcularAcarreosSumaBin(binA, c1B, 1 - borrowIn);
+      if (borrowIn === 0) {
+        sumaInfo = calcularAcarreosSumaBin(binA, c2B, 0);
+        sustraendoComp = c2B;
+      } else {
+        sumaInfo = sumaHw;
+        sustraendoComp = c1B;
+      }
+
+      carryInSumador = 1 - borrowIn;
+      carryOutSumador = sumaHw.carryFinal;
+      carryIntoMsb = sumaHw.carryIntoMsb;
+
+      if (borrowIn === 0 && valB === 0) {
         esRestaCero = true;
         resultadoFinalBin = binA;
         magnitudBin = binA;
         magnitudDec = valA;
-      } else if (sumaInfo.carryFinal === 1) {
-        resultadoFinalBin = sumaInfo.sumaBajosBin;
-        magnitudBin = sumaInfo.sumaBajosBin;
-        magnitudDec = sumaBajosNum;
+      } else if (sumaHw.carryFinal === 1) {
+        resultadoFinalBin = sumaHw.sumaBajosBin;
+        magnitudBin = sumaHw.sumaBajosBin;
+        magnitudDec = parseInt(resultadoFinalBin, 2);
       } else {
         esNegativo = true;
-        resultadoFinalBin = sumaInfo.sumaBajosBin;
-        magnitudBin = complementoA2(sumaBajosNum, nBits);
+        resultadoFinalBin = sumaHw.sumaBajosBin;
+        magnitudBin = complementoA2(parseInt(resultadoFinalBin, 2), nBits);
         magnitudDec = parseInt(magnitudBin, 2);
       }
+
+      const resultadoFinalNum = parseInt(resultadoFinalBin, 2);
+      borrowOut = 1 - sumaHw.carryFinal;
+      cfDespues = convencionCarry === "x86" ? borrowOut : sumaHw.carryFinal;
+      zfDespues = resultadoFinalNum === 0 ? 1 : 0;
+      sfDespues = (resultadoFinalNum >> (nBits - 1)) & 1;
+      ofDespues = sumaHw.carryFinal ^ sumaHw.carryIntoMsb;
+      afDespues = convencionCarry === "x86" ? (1 - sumaHw.carryFromNibble) : sumaHw.carryFromNibble;
+      bitsUno = contarBitsUno(resultadoFinalNum, nBits);
+      pfDespues = bitsUno % 2 === 0 ? 1 : 0;
+
+      if (convencionCarry === "x86") {
+        razonCF = borrowOut
+          ? `Cout del sumador = 0 → hubo préstamo sin signo (${valA} < ${valB + borrowIn}), por eso CF = ¬Cout = 1.`
+          : `Cout del sumador = 1 → sin préstamo sin signo (${valA} ≥ ${valB + borrowIn}), por eso CF = ¬Cout = 0.`;
+      } else {
+        razonCF = sumaHw.carryFinal
+          ? `Cout del sumador = 1 (sin préstamo; ${valA} ≥ ${valB + borrowIn}) → C = 1.`
+          : `Cout del sumador = 0 (hubo préstamo; ${valA} < ${valB + borrowIn}) → C = 0.`;
+      }
+
+      razonZF = zfDespues
+        ? `Todos los ${nBits} bits del resultado son 0 (${resultadoFinalBin}).`
+        : `El resultado ${resultadoFinalBin}₂ es distinto de cero.`;
+
+      razonSF = sfDespues
+        ? `El MSB del resultado es 1 → negativo en Complemento a 2.`
+        : `El MSB del resultado es 0 → positivo o cero en Complemento a 2.`;
+
+      razonOF = ofDespues
+        ? `c${nBits} ⊕ c${nBits - 1} = ${carryOutSumador} ⊕ ${carryIntoMsb} = 1 → (${aSigned}) − (${bSigned})${borrowIn ? " − 1" : ""} = ${diferenciaConSignoExacta}, fuera de [${rangoSignedMin}, +${rangoSignedMax}].`
+        : `c${nBits} ⊕ c${nBits - 1} = ${carryOutSumador} ⊕ ${carryIntoMsb} = 0 → ${diferenciaConSignoExacta} entra en [${rangoSignedMin}, +${rangoSignedMax}].`;
+
+      if (nBits <= 4) {
+        razonAF = convencionCarry === "x86"
+          ? `En ${nBits} bits equivale a ¬Cout del nibble (${1 - sumaHw.carryFromNibble}).`
+          : `En ${nBits} bits equivale al Cout del nibble (${sumaHw.carryFromNibble}).`;
+      } else {
+        razonAF = convencionCarry === "x86"
+          ? (afDespues
+            ? `El nibble bajo pidió préstamo al bit 4 (carry nibble = 0) → AF = 1.`
+            : `El nibble bajo no pidió préstamo al bit 4 (carry nibble = 1) → AF = 0.`)
+          : (afDespues
+            ? `El nibble bajo generó carry al bit 4 (sin préstamo) → AF = 1.`
+            : `El nibble bajo no generó carry al bit 4 (hubo préstamo) → AF = 0.`);
+      }
+
+      razonPF = pfDespues
+        ? `Cantidad par de bits en 1 (${bitsUno} bit${bitsUno === 1 ? "" : "s"} en 1) → PF = 1.`
+        : `Cantidad impar de bits en 1 (${bitsUno} bit${bitsUno === 1 ? "" : "s"} en 1) → PF = 0.`;
     }
+
+    const resultadoUnsigned = parseInt(resultadoFinalBin, 2);
+    const resultadoSigned = interpretarConSigno(resultadoUnsigned, nBits, metodoNorm);
+    const finales = {
+      CF: cfDespues,
+      ZF: zfDespues,
+      SF: sfDespues,
+      OF: ofDespues,
+      AF: afDespues,
+      PF: pfDespues
+    };
+
+    const nombresFlags = {
+      CF: convencionCarry === "x86" ? "Carry / Borrow" : "Carry (ALU Cout)",
+      ZF: "Zero (Cero)",
+      SF: "Sign (Signo / N)",
+      OF: "Overflow (V)",
+      AF: "Aux. Carry (Half)",
+      PF: "Parity (Paridad)"
+    };
+    const razones = { CF: razonCF, ZF: razonZF, SF: razonSF, OF: razonOF, AF: razonAF, PF: razonPF };
+    const detalle = ["CF", "ZF", "SF", "OF", "AF", "PF"].map((id) => {
+      const antes = flagsIniciales[id];
+      const despues = finales[id];
+      const cambio = antes === despues ? "igual" : (despues === 1 ? "subio" : "bajo");
+      return {
+        id,
+        nombre: nombresFlags[id],
+        antes,
+        despues,
+        cambio,
+        afectoEntrada: id === "CF" && usarCarryEntrada,
+        razon: razones[id]
+      };
+    });
+
+    const instruccion = !usarCarryEntrada ? "SUB" : (convencionCarry === "x86" ? "SBB" : "SBC");
 
     return {
       metodo: metodoNorm,
@@ -290,7 +557,29 @@
       resultadoFinalBin,
       magnitudBin,
       magnitudDec,
-      diferenciaDecimal
+      diferenciaDecimal,
+      flagsCPU: {
+        convencionCarry,
+        usarCarryEntrada,
+        instruccion,
+        borrowIn,
+        carryInSumador,
+        carryOutSumador,
+        carryIntoMsb,
+        borrowOut,
+        aSigned,
+        bSigned,
+        resultadoSigned,
+        resultadoUnsigned,
+        diferenciaConSignoExacta,
+        rangoSignedMin,
+        rangoSignedMax,
+        bitsUno,
+        iniciales: flagsIniciales,
+        finales,
+        ajustePrestamoC1,
+        detalle
+      }
     };
   }
 
@@ -725,6 +1014,7 @@
     agruparBits,
     complementoA1,
     complementoA2,
+    interpretarConSigno,
     calcularAcarreosSumaBin,
     restarPorComplemento,
     ieee754DesdeFloat,

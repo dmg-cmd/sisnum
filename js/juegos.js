@@ -2625,6 +2625,11 @@
       detalleCarry = `Como <strong>Carry final = 0</strong>, el resultado está en C2 negativo (<code>${c.resultadoFinalBin}</code>). Aplicando C2 recuperamos la magnitud <code><strong>${c.magnitudBin}₂</strong></code> ⇒ <strong>${signoStr}₁₀</strong>.`;
     }
 
+    const fCpu = c.flagsCPU && c.flagsCPU.finales ? c.flagsCPU.finales : null;
+    const flagsLine = fCpu
+      ? `<br/><span class="muted mono" style="font-size:0.84rem;">Flags CPU (x86): CF=${fCpu.CF} · ZF=${fCpu.ZF} · SF=${fCpu.SF} · OF=${fCpu.OF} · AF=${fCpu.AF} · PF=${fCpu.PF}</span>`
+      : "";
+
     return `
       <strong>${ok ? "¡Resta binaria exacta por complemento!" : "Revisemos el procedimiento completo:"}</strong>
       <p style="margin:0.4rem 0;">
@@ -2632,6 +2637,7 @@
         2) Suma: <code>${c.binA} + ${c.sustraendoComp} = <strong>${c.carryFinal}</strong> ${c.sumaBajosBin}</code>.<br/>
         3) ${detalleCarry}<br/>
         <span class="muted">Comprobación decimal: ${c.a} − ${c.b} = <strong>${c.diferenciaDecimal}</strong>.</span>
+        ${flagsLine}
       </p>
       <button class="btn btn-primary btn-sm" id="btn-sig-restador">Siguiente resta →</button>
     `;

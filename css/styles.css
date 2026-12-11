@@ -2406,6 +2406,274 @@ html, body {
   font-size: 1.2rem;
 }
 
+/* ---- Panel de Flags del Microprocesador (Antes / Después) ---- */
+.cpu-flags-panel {
+  margin-top: 0.95rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.cpu-flags-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cpu-flags-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cpu-flag-toggle {
+  background: var(--bg-soft);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  padding: 0.5rem 0.4rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cpu-flag-toggle:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.cpu-flag-toggle.on {
+  border-color: var(--primary);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.cpu-flag-toggle.entra {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+}
+
+.cpu-flag-toggle.on.entra {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.cpu-flag-id {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.cpu-flag-bit {
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.cpu-flag-toggle.on .cpu-flag-bit {
+  color: var(--primary);
+}
+
+.cpu-flag-toggle.on.entra .cpu-flag-bit {
+  color: var(--warning);
+}
+
+.cpu-flag-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.cpu-flag-toggle.entra .cpu-flag-sub {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.cpu-flags-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding-top: 0.25rem;
+  border-top: 1px dashed var(--border);
+}
+
+.cpu-msb-carries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 9px;
+  background: var(--bg-soft);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cpu-flags-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.cpu-flag-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cpu-flag-card.active {
+  border-color: var(--primary);
+}
+
+.cpu-flag-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cpu-flag-card-id {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--primary);
+  margin-right: 0.35rem;
+}
+
+.cpu-flag-card-name {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.cpu-flag-val {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--text-muted);
+}
+
+.cpu-flag-val.on {
+  border-color: var(--primary);
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--primary);
+}
+
+.cpu-flag-card-mid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.flag-diff-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.flag-diff-badge.up {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.flag-diff-badge.down {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.flag-diff-badge.same {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.cpu-flag-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.cpu-dual-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.cpu-dual-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+}
+
+.cpu-dual-box strong {
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 0.2rem;
+}
+
+.cpu-dual-box p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cpu-dual-box.overflow {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.cpu-dual-box.overflow strong,
+.cpu-dual-box.overflow p {
+  color: var(--text);
+}
+
+[data-pizarron="true"] .cpu-flag-bit {
+  font-size: 1.75rem;
+}
+
+[data-pizarron="true"] .cpu-flag-id {
+  font-size: 1rem;
+}
+
+[data-pizarron="true"] .cpu-flag-val {
+  min-width: 38px;
+  height: 38px;
+  font-size: 1.3rem;
+}
+
+[data-pizarron="true"] .cpu-flag-reason,
+[data-pizarron="true"] .cpu-dual-box p {
+  font-size: 0.94rem;
+}
+
 /* ==========================================================================
    Conversor IEEE-754 (32 bits) y Juego 11 (Desafío IEEE-754)
    ========================================================================== */
@@ -2894,6 +3162,15 @@ body.ieee-proyeccion-open {
   .comp-steps-grid.comp-sim-steps {
     grid-template-columns: 1fr;
   }
+  .cpu-flags-edit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cpu-flags-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cpu-dual-summary {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2967,5 +3244,11 @@ body.ieee-proyeccion-open {
   .comp-sim-steps .comp-step-line,
   .comp-sim-steps .comp-bit-strip {
     flex-wrap: wrap;
+  }
+  .cpu-flags-edit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cpu-flags-result-grid {
+    grid-template-columns: 1fr;
   }
 }

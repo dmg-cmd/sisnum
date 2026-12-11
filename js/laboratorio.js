@@ -12,6 +12,18 @@
   let simB = 6;
   let simMetodo = "c2"; // "c1" | "c2"
   let simError = "";
+  let simFlagsIniciales = { CF: 0, ZF: 0, SF: 0, OF: 0, AF: 0, PF: 0 };
+  let simUsarCarryEntrada = false;
+  let simConvencionCarry = "x86"; // "x86" | "alu"
+
+  const DESCRIPCION_FLAGS_CORTA = {
+    CF: "Carry / Borrow",
+    ZF: "Zero",
+    SF: "Sign (MSB)",
+    OF: "Overflow",
+    AF: "Aux. Carry",
+    PF: "Parity"
+  };
 
   function acotarValoresSimulador() {
     const maxVal = Math.pow(2, numBits) - 1;
@@ -32,7 +44,36 @@
 
   function construirPaso4Simulador(calc) {
     const etiquetaComp = calc.metodo === "c1" ? "C1" : "C2";
+    const fc = calc.flagsCPU;
+    const borrowIn = fc ? fc.borrowIn : 0;
+
     if (calc.metodo === "c1") {
+      if (borrowIn === 1 && fc && fc.ajustePrestamoC1) {
+        const aj = fc.ajustePrestamoC1;
+        const paso1Texto = calc.usaAcarreoCircular
+          ? `${calc.sumaBajosBin} + ${SN.aBinario(1, calc.bits)} = ${aj.binAntes} (con acarreo circular)`
+          : `${calc.sumaBajosBin} = ${aj.binAntes}`;
+        const paso2Texto = aj.carryCircular
+          ? `${aj.binAntes} + ${aj.c1Uno} = ${aj.sumaBajosBin} (+1 circular) ⇒ <strong>${calc.resultadoFinalBin}₂</strong>`
+          : `${aj.binAntes} + ${aj.c1Uno} = <strong>${calc.resultadoFinalBin}₂</strong>`;
+        const resultadoTexto = calc.esNegativo
+          ? `Negativo en C1: C1(${calc.resultadoFinalBin}) = <strong>${calc.magnitudBin}₂</strong> ⇒ <strong>−${calc.magnitudDec}₁₀</strong>`
+          : calc.esDobleCero
+            ? `Doble cero «−0» en C1: invertimos ${calc.resultadoFinalBin} → <strong>${calc.magnitudBin}₂</strong> ⇒ <strong>0₁₀</strong>`
+            : `Positivo${calc.magnitudDec === 0 ? " (cero)" : ""}: <strong>${calc.resultadoFinalBin}₂</strong> ⇒ <strong>${calc.magnitudDec > 0 ? "+" : ""}${calc.magnitudDec}₁₀</strong>`;
+
+        return `
+          <p style="margin:0 0 0.45rem;">
+            Por el <strong>préstamo entrante (−1)</strong>, primero resolvemos <code>A + C1(B)</code> y luego restamos <code>1</code> en C1 sumando <code>C1(1) = ${aj.c1Uno}</code>:
+          </p>
+          <div class="comp-step-formula mono" style="display:grid;gap:0.25rem;">
+            <span>1) Suma base: ${paso1Texto}</span>
+            <span>2) Ajuste préstamo (−1): ${paso2Texto}</span>
+            <span>3) ${resultadoTexto}</span>
+          </div>
+        `;
+      }
+
       if (calc.usaAcarreoCircular) {
         return `
           <p style="margin:0 0 0.45rem;">
@@ -59,6 +100,28 @@
         </p>
         <div class="comp-step-formula mono">
           C1(${calc.resultadoFinalBin}) = <strong>${calc.magnitudBin}₂</strong> (${calc.magnitudDec}₁₀) ⇒ <strong>−${calc.magnitudDec}₁₀</strong>
+        </div>
+      `;
+    }
+
+    if (borrowIn === 1) {
+      if (!calc.esNegativo) {
+        return `
+          <p style="margin:0 0 0.45rem;">
+            Con <strong>préstamo entrante (−1)</strong>, la ALU sumó <code>A + C1(B)</code> (= <code>A + C2(B) − 1</code>). Como <strong>Carry final = 1</strong> (<span class="mono">${calc.a} ≥ ${calc.b} + 1</span>), el resultado es <strong>no negativo</strong> y descartamos el carry:
+          </p>
+          <div class="comp-step-formula mono">
+            <span class="comp-carry-discard">1</span> <strong>${calc.resultadoFinalBin}₂</strong> ⇒ <strong>${calc.magnitudDec > 0 ? "+" : ""}${calc.magnitudDec}₁₀</strong>
+          </div>
+        `;
+      }
+      const invNegBorrow = SN.complementoA1(parseInt(calc.resultadoFinalBin, 2), calc.bits);
+      return `
+        <p style="margin:0 0 0.45rem;">
+          Con <strong>préstamo entrante (−1)</strong>, la ALU sumó <code>A + C1(B)</code>. Como <strong>Carry final = 0</strong> (<span class="mono">${calc.a} &lt; ${calc.b} + 1</span>), el resultado está en <strong>C2 negativo</strong>; aplicamos Complemento a 2 y anteponemos <code>−</code>:
+        </p>
+        <div class="comp-step-formula mono">
+          C2(${calc.resultadoFinalBin}) = ${invNegBorrow} + 1 = <strong>${calc.magnitudBin}₂</strong> (${calc.magnitudDec}₁₀) ⇒ <strong>−${calc.magnitudDec}₁₀</strong>
         </div>
       `;
     }
@@ -98,9 +161,15 @@
 
   function renderSimuladorComplementos() {
     const maxVal = Math.pow(2, numBits) - 1;
-    const calc = SN.restarPorComplemento(simA, simB, numBits, simMetodo);
+    const calc = SN.restarPorComplemento(simA, simB, numBits, simMetodo, {
+      flagsIniciales: simFlagsIniciales,
+      usarCarryEntrada: simUsarCarryEntrada,
+      convencionCarry: simConvencionCarry
+    });
+    const fc = calc.flagsCPU;
     const totalCols = numBits + 1;
-    const labelComp = simMetodo === "c1" ? "C1(B)" : "C2(B)";
+    const usaC1PorPrestamo = simMetodo === "c2" && fc.borrowIn === 1;
+    const labelComp = simMetodo === "c1" || usaC1PorPrestamo ? "C1(B)" : "C2(B)";
 
     const idxPrimerUno = calc.binB.lastIndexOf("1");
     const atajoC2Texto = idxPrimerUno === -1
@@ -110,7 +179,7 @@
     const carryRowHtml = calc.carries
       .map((val, i) => {
         if (i === totalCols - 1) return `<span class="adder-spacer" aria-hidden="true"></span>`;
-        return `<span class="comp-carry-cell ${val === 1 ? "on" : ""}" title="${i === 0 ? "Carry final saliente" : "Acarreo"}">${val}</span>`;
+        return `<span class="comp-carry-cell ${val === 1 ? "on" : ""}" title="${i === 0 ? "Carry final saliente (c" + numBits + ")" : (i === 1 ? "Acarreo entrante al MSB (c" + (numBits - 1) + ")" : "Acarreo")}">${val}</span>`;
       })
       .join("");
 
@@ -122,12 +191,71 @@
       ${calc.sumaBajosBin.split("").map((ch) => `<span class="adder-bit comp-sum-bit">${ch}</span>`).join("")}
     `;
 
+    const flagsEditablesHtml = ["CF", "ZF", "SF", "OF", "AF", "PF"].map((flagId) => {
+      const val = simFlagsIniciales[flagId] ? 1 : 0;
+      const esEntrada = flagId === "CF" && simUsarCarryEntrada;
+      return `
+        <button type="button"
+          class="cpu-flag-toggle ${val === 1 ? "on" : ""} ${esEntrada ? "entra" : ""}"
+          data-sim-flag="${flagId}"
+          aria-pressed="${val === 1}"
+          title="Clic para alternar ${flagId} (0 ↔ 1)">
+          <span class="cpu-flag-id">${flagId}</span>
+          <span class="cpu-flag-bit mono">${val}</span>
+          <span class="cpu-flag-sub">${esEntrada ? "Entra a la resta" : DESCRIPCION_FLAGS_CORTA[flagId]}</span>
+        </button>
+      `;
+    }).join("");
+
+    const flagsResultadoHtml = fc.detalle.map((item) => {
+      let badgeCls = "same";
+      let badgeTxt = "Sin cambio";
+      if (item.cambio === "subio") {
+        badgeCls = "up";
+        badgeTxt = "0 → 1 Se activó";
+      } else if (item.cambio === "bajo") {
+        badgeCls = "down";
+        badgeTxt = "1 → 0 Se limpió";
+      }
+      return `
+        <div class="cpu-flag-card ${item.despues === 1 ? "active" : ""}">
+          <div class="cpu-flag-card-top">
+            <div>
+              <span class="cpu-flag-card-id">${item.id}</span>
+              <span class="cpu-flag-card-name">${item.nombre}</span>
+            </div>
+            <span class="cpu-flag-val mono ${item.despues === 1 ? "on" : ""}">${item.despues}</span>
+          </div>
+          <div class="cpu-flag-card-mid">
+            <span class="muted mono" style="font-size:0.78rem;">Antes: ${item.antes} → Después: <strong>${item.despues}</strong></span>
+            <span class="flag-diff-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <p class="cpu-flag-reason">${item.razon}</p>
+        </div>
+      `;
+    }).join("");
+
+    const etiquetaSbb = simConvencionCarry === "x86"
+      ? "SBB (A − B − CF)"
+      : "SBC (A − B − ¬C)";
+    const textoOperacionSim = simUsarCarryEntrada
+      ? `${fc.instruccion} (${simConvencionCarry === "x86" ? "x86" : "ARM/ALU"}): <strong>${calc.a} − ${calc.b} − ${fc.borrowIn}</strong> ${simConvencionCarry === "x86" ? `(por CF inicial = ${fc.iniciales.CF})` : `(por C inicial = ${fc.iniciales.CF}, préstamo = ¬C = ${fc.borrowIn})`} = <strong>${calc.diferenciaDecimal}</strong>`
+      : `SUB: <strong>${calc.a} − ${calc.b}</strong> = <strong>${calc.diferenciaDecimal}</strong> (los flags iniciales sirven para comparar qué bits cambian tras la resta)`;
+
+    const textoSinSigno = fc.borrowOut === 1
+      ? `Préstamo (Borrow = 1): ${calc.a} < ${calc.b + fc.borrowIn} en rango sin signo (0–${maxVal}).`
+      : `Sin préstamo (Borrow = 0): ${calc.a} − ${calc.b}${fc.borrowIn ? " − 1" : ""} = ${fc.resultadoUnsigned} válido en 0–${maxVal}.`;
+
+    const textoConSigno = fc.finales.OF === 1
+      ? `¡Overflow (OF = 1)! (${fc.aSigned}) − (${fc.bSigned})${fc.borrowIn ? " − 1" : ""} = <strong>${fc.diferenciaConSignoExacta}</strong>, pero ${numBits} bits con signo solo cubren [${fc.rangoSignedMin}, +${fc.rangoSignedMax}]. Los bits muestran ${fc.resultadoSigned}.`
+      : `Válido en rango con signo [${fc.rangoSignedMin}, +${fc.rangoSignedMax}]: (${fc.aSigned}) − (${fc.bSigned})${fc.borrowIn ? " − 1" : ""} = <strong>${fc.resultadoSigned}</strong> (SF = ${fc.finales.SF}).`;
+
     return `
       <section class="panel" id="lab-comp-sim" style="margin-top:1.2rem;">
         <div class="comp-sim-header">
           <div>
             <h3 style="margin-bottom:0.2rem;">Simulador paso a paso: Resta Binaria por Complemento a 1 y a 2</h3>
-            <p class="muted" style="margin:0;font-size:0.88rem;">Prueba cualquier resta <code>A − B</code> en <strong>${numBits} bits</strong> (rango <code>0–${maxVal}</code>) y compara cómo actúan C1 y C2.</p>
+            <p class="muted" style="margin:0;font-size:0.88rem;">Prueba cualquier resta <code>A − B</code> en <strong>${numBits} bits</strong> (rango sin signo <code>0–${maxVal}</code>, con signo <code>${fc.rangoSignedMin}..+${fc.rangoSignedMax}</code>) y simula los flags del microprocesador.</p>
           </div>
           <div class="header-actions">
             <div class="modo-selector" role="group" aria-label="Método de complemento">
@@ -146,6 +274,7 @@
               <input type="number" id="sim-input-a" class="sys-input" min="0" max="${maxVal}" value="${simA}" aria-label="Minuendo A decimal" />
               <button type="button" class="btn btn-secondary btn-sm" data-sim-step="a" data-delta="1" aria-label="Sumar 1 a A">+</button>
             </div>
+            <span class="muted mono" style="font-size:0.76rem;text-align:center;">Sin signo: ${calc.a} · Con signo (${simMetodo.toUpperCase()}): ${fc.aSigned}</span>
           </div>
 
           <div class="comp-op-sign" aria-hidden="true">−</div>
@@ -157,6 +286,7 @@
               <input type="number" id="sim-input-b" class="sys-input" min="0" max="${maxVal}" value="${simB}" aria-label="Sustraendo B decimal" />
               <button type="button" class="btn btn-secondary btn-sm" data-sim-step="b" data-delta="1" aria-label="Sumar 1 a B">+</button>
             </div>
+            <span class="muted mono" style="font-size:0.76rem;text-align:center;">Sin signo: ${calc.b} · Con signo (${simMetodo.toUpperCase()}): ${fc.bSigned}</span>
           </div>
         </div>
 
@@ -165,7 +295,41 @@
           <button type="button" class="btn btn-ghost btn-sm" data-sim-preset="11,6">Positivo (11 − 6)</button>
           <button type="button" class="btn btn-ghost btn-sm" data-sim-preset="5,9">Negativo (5 − 9)</button>
           <button type="button" class="btn btn-ghost btn-sm" data-sim-preset="7,7">Iguales (7 − 7)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-sim-preset-overflow="1">Overflow (${numBits === 4 ? "7 − 15" : "120 − 240"})</button>
           <button type="button" class="btn btn-ghost btn-sm" id="sim-usar-actual">Usar valor actual (${valorActual}) como A</button>
+        </div>
+
+        <div class="cpu-flags-panel">
+          <div class="cpu-flags-toolbar">
+            <div>
+              <strong style="font-size:0.94rem;">Registro de Flags del Microprocesador (ANTES — clic para editar 0 ↔ 1)</strong>
+              <span class="muted" style="display:block;font-size:0.8rem;">Configura los flags previos para comparar el cambio o activar la resta con préstamo (SBB / SBC).</span>
+            </div>
+            <div class="header-actions">
+              <div class="modo-selector" role="group" aria-label="Instrucción de resta">
+                <button type="button" class="chip ${!simUsarCarryEntrada ? "active" : ""}" data-sim-cin="0">SUB (A − B)</button>
+                <button type="button" class="chip ${simUsarCarryEntrada ? "active" : ""}" data-sim-cin="1">${etiquetaSbb}</button>
+              </div>
+              <div class="modo-selector" role="group" aria-label="Convención de Carry">
+                <button type="button" class="chip ${simConvencionCarry === "x86" ? "active" : ""}" data-sim-conv="x86" title="CF = 1 cuando hay préstamo (Intel x86 / 8085)">x86 (CF=Borrow)</button>
+                <button type="button" class="chip ${simConvencionCarry === "alu" ? "active" : ""}" data-sim-conv="alu" title="C = Cout directo del sumador (ARM / ALU pura)">ARM/ALU (C=Cout)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cpu-flags-edit-grid">
+            ${flagsEditablesHtml}
+          </div>
+
+          <div class="cpu-flags-actions">
+            <span class="muted" style="font-size:0.82rem;">${textoOperacionSim}</span>
+            <div class="header-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="sim-flags-ceros">Todos 0</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="sim-flags-unos">Todos 1</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="sim-flags-invertir">Invertir</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sim-flags-copiar-final" title="Copia los flags resultantes de esta resta al registro inicial para simular operaciones encadenadas">Copiar resultado → Inicial</button>
+            </div>
+          </div>
         </div>
 
         ${simError ? `<div class="feedback-box error" style="margin-top:0.75rem;">${simError}</div>` : ""}
@@ -178,16 +342,16 @@
           </article>
 
           <article class="comp-step-card">
-            <div class="comp-step-badge">Paso 2 · ${simMetodo === "c1" ? "Invertir bits de B (C1)" : "Complemento a 2 de B (C1 + 1)"}</div>
+            <div class="comp-step-badge">Paso 2 · ${simMetodo === "c1" ? "Invertir bits de B (C1)" : (usaC1PorPrestamo ? "Préstamo activo: usar C1(B) (= C2(B) − 1)" : "Complemento a 2 de B (C1 + 1)")}</div>
             <div class="comp-step-line"><strong>C1(B):</strong> ${renderTiraBits(calc.c1B, calc.binB)} <span class="muted" style="font-size:0.8rem;">(cada 0↔1)</span></div>
             ${simMetodo === "c2" ? `
               <div class="comp-step-line"><strong>C2(B):</strong> ${renderTiraBits(calc.c2B, calc.binB)} <span class="muted" style="font-size:0.8rem;">(+1)</span></div>
-              <p class="muted" style="margin:0.35rem 0 0;font-size:0.8rem;">${atajoC2Texto}</p>
+              <p class="muted" style="margin:0.35rem 0 0;font-size:0.8rem;">${usaC1PorPrestamo ? "Como hay préstamo entrante (borrow = 1), la ALU entra con Cin = 0: suma A + C1(B) en lugar de A + C2(B)." : atajoC2Texto}</p>
             ` : `<p class="muted" style="margin:0.35rem 0 0;font-size:0.8rem;">Todos los bits de B se invierten respecto al original.</p>`}
           </article>
 
           <article class="comp-step-card comp-step-wide">
-            <div class="comp-step-badge">Paso 3 · Suma binaria A + ${labelComp}</div>
+            <div class="comp-step-badge">Paso 3 · Suma binaria A + ${labelComp}${usaC1PorPrestamo ? " (con préstamo entrante)" : ""}</div>
             <div class="adder-wrap" style="margin:0.4rem 0;">
               <div class="adder-grid" style="--adder-cols:${totalCols};">
                 <div class="adder-row">
@@ -213,13 +377,35 @@
                 </div>
               </div>
             </div>
+            <div class="cpu-msb-carries mono">
+              <span>Acarreo saliente MSB (c<sub>${numBits}</sub>) = <strong>${fc.carryOutSumador}</strong></span>
+              <span>Acarreo entrante al MSB (c<sub>${numBits - 1}</sub>) = <strong>${fc.carryIntoMsb}</strong></span>
+              <span>${simMetodo === "c2" ? `OF = c<sub>${numBits}</sub> ⊕ c<sub>${numBits - 1}</sub> = <strong>${fc.finales.OF}</strong>` : `Rango C1 con signo [${fc.rangoSignedMin}, +${fc.rangoSignedMax}] → OF = <strong>${fc.finales.OF}</strong>`}</span>
+            </div>
           </article>
 
           <article class="comp-step-card comp-step-wide">
             <div class="comp-step-badge">Paso 4 · Interpretación del Carry final y resultado</div>
             ${construirPaso4Simulador(calc)}
             <div class="comp-check-line">
-              Comprobación decimal: <strong>${calc.a} − ${calc.b} = ${calc.diferenciaDecimal}</strong> ✓
+              Comprobación decimal: <strong>${calc.a} − ${calc.b}${fc.borrowIn ? " − 1" : ""} = ${calc.diferenciaDecimal}</strong> ✓
+            </div>
+          </article>
+
+          <article class="comp-step-card comp-step-wide">
+            <div class="comp-step-badge">Paso 5 · Flags del Microprocesador DESPUÉS de la resta (Antes → Después)</div>
+            <div class="cpu-flags-result-grid">
+              ${flagsResultadoHtml}
+            </div>
+            <div class="cpu-dual-summary">
+              <div class="cpu-dual-box">
+                <strong>Lectura Sin signo (0–${maxVal}) · Flag CF</strong>
+                <p>${textoSinSigno}</p>
+              </div>
+              <div class="cpu-dual-box ${fc.finales.OF === 1 ? "overflow" : ""}">
+                <strong>Lectura Con signo (${fc.rangoSignedMin}..+${fc.rangoSignedMax}) · Flags SF y OF</strong>
+                <p>${textoConSigno}</p>
+              </div>
             </div>
           </article>
         </div>
@@ -475,6 +661,85 @@
         renderLaboratorio();
       });
     });
+
+    const btnOverflow = cont.querySelector("[data-sim-preset-overflow]");
+    if (btnOverflow) {
+      btnOverflow.addEventListener("click", () => {
+        if (numBits === 4) {
+          simA = 7;
+          simB = 15;
+        } else {
+          simA = 120;
+          simB = 240;
+        }
+        simError = "";
+        renderLaboratorio();
+      });
+    }
+
+    cont.querySelectorAll("[data-sim-flag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const flagId = btn.dataset.simFlag;
+        simFlagsIniciales[flagId] = simFlagsIniciales[flagId] === 1 ? 0 : 1;
+        simError = "";
+        renderLaboratorio();
+      });
+    });
+
+    cont.querySelectorAll("[data-sim-cin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        simUsarCarryEntrada = btn.dataset.simCin === "1";
+        simError = "";
+        renderLaboratorio();
+      });
+    });
+
+    cont.querySelectorAll("[data-sim-conv]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        simConvencionCarry = btn.dataset.simConv === "alu" ? "alu" : "x86";
+        simError = "";
+        renderLaboratorio();
+      });
+    });
+
+    const btnFlagsCeros = cont.querySelector("#sim-flags-ceros");
+    if (btnFlagsCeros) {
+      btnFlagsCeros.addEventListener("click", () => {
+        simFlagsIniciales = { CF: 0, ZF: 0, SF: 0, OF: 0, AF: 0, PF: 0 };
+        renderLaboratorio();
+      });
+    }
+
+    const btnFlagsUnos = cont.querySelector("#sim-flags-unos");
+    if (btnFlagsUnos) {
+      btnFlagsUnos.addEventListener("click", () => {
+        simFlagsIniciales = { CF: 1, ZF: 1, SF: 1, OF: 1, AF: 1, PF: 1 };
+        renderLaboratorio();
+      });
+    }
+
+    const btnFlagsInvertir = cont.querySelector("#sim-flags-invertir");
+    if (btnFlagsInvertir) {
+      btnFlagsInvertir.addEventListener("click", () => {
+        ["CF", "ZF", "SF", "OF", "AF", "PF"].forEach((id) => {
+          simFlagsIniciales[id] = simFlagsIniciales[id] === 1 ? 0 : 1;
+        });
+        renderLaboratorio();
+      });
+    }
+
+    const btnFlagsCopiar = cont.querySelector("#sim-flags-copiar-final");
+    if (btnFlagsCopiar) {
+      btnFlagsCopiar.addEventListener("click", () => {
+        const res = SN.restarPorComplemento(simA, simB, numBits, simMetodo, {
+          flagsIniciales: simFlagsIniciales,
+          usarCarryEntrada: simUsarCarryEntrada,
+          convencionCarry: simConvencionCarry
+        });
+        simFlagsIniciales = Object.assign({}, res.flagsCPU.finales);
+        renderLaboratorio();
+      });
+    }
 
     const btnUsarActual = cont.querySelector("#sim-usar-actual");
     if (btnUsarActual) {
