@@ -2,6 +2,12 @@
 
 Este proyecto utiliza versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `0.2.7` — Efecto Inmediato de `CF` en la Resta C1/C2 y Resumen de Flags Visible Sin Scroll
+- Activada la instrucción con préstamo (**`SBB` / `SBC`**) por defecto en el simulador de resta binaria ([laboratorio.js](../js/laboratorio.js)) para que editar **`CF`** modifique de inmediato la operación, la grilla binaria y el resultado tanto en **C1** como en **C2**.
+- Separado el panel de flags editables en dos grupos claros: **Entrada a la ALU (`CF`)** vs. **Estado previo del registro `FLAGS` (`ZF`, `SF`, `OF`, `AF`, `PF`)**, incorporando justo debajo una **barra resumen en vivo de los flags `DESPUÉS`** (con indicadores `↑`/`↓` y acceso directo `Ver explicación ↓` al Paso 5) y una **ecuación en vivo** bajo `A` y `B`.
+- Exposición de acarreos en el ajuste por préstamo de C1 ([core.js](../js/core.js)) para renderizar dentro del **Paso 3** la sub-grilla alineada `+ C1(1)` en C1, además de mostrar `Cin` y resaltar `+ C1(B)` cuando hay préstamo activo en C2 ([css/styles.css](../css/styles.css)).
+- Actualizada la versión a **`0.2.7`** en [index.html](../index.html), [README.md](../README.md), [MANUAL_USO.md](MANUAL_USO.md) y [HISTORIAL.md](HISTORIAL.md), y recompilado [SisteNume.exe](../SisteNume.exe).
+
 ## `0.2.6` — Flags Editables del Microprocesador en C1/C2, Manual Docente/Alumno y Release Automático
 - Añadido soporte completo de **flags del microprocesador** en el motor de complementos ([core.js](../js/core.js)): `calcularAcarreosSumaBin()` acepta acarreo entrante (`carryIn`) exponiendo `carryIntoMsb` y `carryFromNibble`, nueva función `interpretarConSigno()` y extensión retrocompatible de `restarPorComplemento()` con cálculo de **`CF`, `ZF`, `SF`, `OF`, `AF` y `PF`**, modo **`SUB`** vs. resta con préstamo **`SBB` / `SBC`**, y convención **`x86/8085` (`CF = Borrow`)** vs. **`ARM/ALU` (`C = Cout`)**.
 - Incorporado en el simulador de resta binaria del **Laboratorio** ([laboratorio.js](../js/laboratorio.js), [css/styles.css](../css/styles.css)) un **Registro de Flags iniciales editables (`ANTES` — clic `0 ↔ 1`)**, botones rápidos (`Todos 0`, `Todos 1`, `Invertir`, `Copiar resultado → Inicial`), caso rápido de **Overflow con signo**, visualización de acarreos críticos del MSB (`cₙ` y `cₙ₋₁`), **Paso 5 con transición `Antes → Después`** de los 6 flags y lectura dual **Sin signo vs. Con signo**.

@@ -359,6 +359,8 @@
         ajustePrestamoC1 = {
           binAntes: s1Bin,
           c1Uno,
+          carries: sumaPrestamo.carries,
+          carryFinal: sumaPrestamo.carryFinal,
           carryCircular: sumaPrestamo.carryFinal === 1,
           sumaBajosBin: sumaPrestamo.sumaBajosBin,
           resultadoBin: resultadoFinalBin

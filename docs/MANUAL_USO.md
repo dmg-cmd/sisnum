@@ -1,6 +1,6 @@
 # Manual de Uso de SisteNume (Alumno y Docente)
 
-**Versión de referencia:** `0.2.6`
+**Versión de referencia:** `0.2.7`
 
 Guía práctica y detallada para aprovechar **SisteNume** tanto en el estudio individual del alumno como en la enseñanza presencial con proyector (**Modo Pizarrón**) y competencias en vivo por Wi-Fi (**Aula LAN**).
 
@@ -69,15 +69,11 @@ Dentro de la parte inferior del **Laboratorio** cuentas con el simulador paso a 
 
 1. **Elige método:** **Complemento a 1 (C1)** o **Complemento a 2 (C2)**.
 2. **Ingresa `A` y `B`:** usa los botones `−`/`+`, escribe directo o elige un **caso rápido** (`Positivo 11 − 6`, `Negativo 5 − 9`, `Iguales 7 − 7`, `Overflow` o `Usar valor actual`).
-3. **Edita los Flags del Microprocesador (`ANTES`) para simular el estado previo de la CPU:**
-   - Haz clic sobre cualquiera de los 6 flags (**`CF`**, **`ZF`**, **`SF`**, **`OF`**, **`AF`**, **`PF`**) para cambiarlo entre `0` y `1`, o usa **`Todos 0`**, **`Todos 1`** e **`Invertir`**.
-   - **Instrucción `SUB (A − B)` vs. `SBB (A − B − CF)` / `SBC`:**
-     - En **`SUB`**, la resta ignora el préstamo entrante; los flags iniciales te sirven para comparar qué bits cambiaron (`0 → 1 Se activó`, `1 → 0 Se limpió`, `Sin cambio`).
-     - En **`SBB` / `SBC`**, el flag **`CF` editado entra activamente en la operación** como préstamo/carry inicial, modificando la suma binaria (`A + C1(B)` en C2 o ajuste `−1` en C1), el resultado y los flags finales.
-   - **Convención de Carry (`x86 / 8085` vs. `ARM / ALU`):**
-     - **x86 / 8085 (`CF = Borrow`):** `CF = 1` cuando hay préstamo (`A < B` sin signo, es decir `¬Cout`).
-     - **ARM / ALU (`C = Cout`):** `C = 1` cuando no hubo préstamo (`Cout = 1` directo del sumador).
-   - **Encadenar restas (`Copiar resultado → Inicial`):** copia los flags que dejó la resta actual al registro inicial para simular la parte alta de una resta multi-byte.
+3. **Edita los Flags del Microprocesador (`ANTES`) y mira el resultado inmediato arriba (`DESPUÉS`):**
+   - El simulador separa claramente dos zonas editables:
+     - **Entrada a la ALU (`CF`):** por defecto viene activo **`SBB (A − B − CF)`** (o **`SBC`** en `ARM/ALU`), de modo que al alternar **`CF`** (`0 ↔ 1`) ves al instante el cambio en la **ecuación en vivo**, en la **grilla de suma del Paso 3** (`A + C1(B)` en C2 o la sub-grilla de ajuste `C1(1)` en C1) y en los flags finales. Si quieres ignorar `CF`, cambia a **`SUB (A − B)`**.
+     - **Estado previo (`ZF`, `SF`, `OF`, `AF`, `PF`):** no ingresan como operando en una ALU real; permiten simular cómo estaban esos flags antes de la resta para comparar el cambio (`↑` se activó / `↓` se limpió) en la **barra de resultado inmediato** y en el **Paso 5**.
+   - Puedes alternar entre convención **x86 / 8085 (`CF = Borrow`)** y **ARM / ALU (`C = Cout`)**, o pulsar **`Copiar resultado → Inicial`** para encadenar restas multi-byte.
 4. **Lee los 5 pasos:**
    - **Paso 1 y 2:** representación de `A`, `B`, `C1(B)` y `C2(B)` (resaltando los bits invertidos y el atajo del primer `1`).
    - **Paso 3:** grilla alineada de suma con todos los acarreos (`Carry ↑`) y los acarreos críticos del MSB (`cₙ` y `cₙ₋₁`).

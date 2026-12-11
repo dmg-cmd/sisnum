@@ -2426,10 +2426,150 @@ html, body {
   flex-wrap: wrap;
 }
 
+.cpu-flags-split {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) 1fr;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.cpu-flags-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cpu-flags-group-in {
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.cpu-flags-group-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.cpu-flags-group-in .cpu-flags-group-title {
+  color: var(--warning);
+}
+
 .cpu-flags-edit-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
+}
+
+.cpu-flags-edit-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.comp-eq-banner {
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.comp-eq-banner.borrow-on {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.cpu-flags-live-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+
+.cpu-flags-live-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cpu-flags-live-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cpu-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.cpu-live-chip strong {
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+.cpu-live-chip.on {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.cpu-live-chip.changed-up {
+  border-color: var(--success);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+}
+
+.cpu-live-chip.changed-down {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.comp-borrow-pill {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.adder-row.borrow-active .adder-bit {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.adder-row.borrow-active .adder-label {
+  color: var(--warning);
+}
+
+.comp-borrow-subgrid {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
 }
 
 .cpu-flag-toggle {
@@ -2672,6 +2812,15 @@ html, body {
 [data-pizarron="true"] .cpu-flag-reason,
 [data-pizarron="true"] .cpu-dual-box p {
   font-size: 0.94rem;
+}
+
+[data-pizarron="true"] .comp-eq-banner {
+  font-size: 1.1rem;
+}
+
+[data-pizarron="true"] .cpu-live-chip {
+  font-size: 0.98rem;
+  padding: 0.25rem 0.65rem;
 }
 
 /* ==========================================================================
@@ -3162,7 +3311,13 @@ body.ieee-proyeccion-open {
   .comp-steps-grid.comp-sim-steps {
     grid-template-columns: 1fr;
   }
+  .cpu-flags-split {
+    grid-template-columns: 1fr;
+  }
   .cpu-flags-edit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cpu-flags-edit-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cpu-flags-result-grid {
@@ -3245,7 +3400,8 @@ body.ieee-proyeccion-open {
   .comp-sim-steps .comp-bit-strip {
     flex-wrap: wrap;
   }
-  .cpu-flags-edit-grid {
+  .cpu-flags-edit-grid,
+  .cpu-flags-edit-grid-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cpu-flags-result-grid {
